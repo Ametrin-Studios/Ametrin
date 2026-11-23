@@ -1,7 +1,8 @@
 ## 1.2.3
-- deprecate `VanillaCompat.Flammable` in favor of `NeoForgeDataMaps.FLAMMABLE`
-- deprecate `DataProviderExtensions.getColorBlockItemTag` and `getColorBlockTag`
-- remove `VanillaHack`
+- (26.3+) deprecate `VanillaCompat.Flammable` in favor of `NeoForgeDataMaps.FLAMMABLE`
+- (26.3+) deprecate `DataProviderExtensions.getColorBlockItemTag` and `getColorBlockTag`
+- (26.3+) remove `VanillaHack`
+- (1.21.1) deprecate `VanillaHack`
 
 ## 1.2.2
 - dyeing recipe helper
@@ -14,7 +15,7 @@
 - add `WoodTypeCollection` (similar to vanilla `ColorCollection`)
 - add `BlockModelGenerators.family` overloads with `TexturedModel`
 - add `ExtendedModelProvider.logTextureMapping`
-- (26.1.2) add `ColorCollection` from 26.3 Vanilla
+- (1.21.1, 26.1.2) add `ColorCollection` from 26.3 Vanilla
 
 ## 1.2.0
 - (26.3) add `ExtendedLootSubProvider` (provides common `HolderGetter`s)
@@ -64,13 +65,13 @@
 ## 0.2.8 - beta
 * 1.21.4 port
 * added `ExtendedModelProvider`
-* no auto gen for block / item models for now
+* no longer auto gen block / item models
 * still missing some features from `ExtendedItemModelProvider` and `ExtendedBlockStateProvider`
 
 ## 0.2.4
 * rewrote Portal API
 * enabled update checker
-* disabled Fluid API (will be rewritten #4)
+* disabled Fluid API
 * fixed `ExtendedRecipeProvider.dying` saving to the wrong namespace
 * fixed `ExtendedBlockStateProvider.head` failing to find head model
 
