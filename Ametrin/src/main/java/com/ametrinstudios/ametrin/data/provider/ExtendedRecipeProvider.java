@@ -5,8 +5,9 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.BlockFamily;
+import net.minecraft.data.CachedOutput;
+import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.resources.ResourceLocation;
@@ -20,12 +21,14 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.conditions.ICondition;
-import javax.annotation.Nullable;
+import net.neoforged.neoforge.common.conditions.WithConditions;
 import org.slf4j.Logger;
 
+import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
@@ -36,8 +39,6 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
     protected static final FeatureFlagSet DEFAULT_FEATURE_FLAG_SET = FeatureFlagSet.of(FeatureFlags.VANILLA);
 
     protected String modId;
-    protected RecipeOutput output;
-    protected HolderLookup.Provider registries;
 
     public ExtendedRecipeProvider(String modId, PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         super(output, registries);
@@ -45,127 +46,132 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
     }
 
     @Override
-    protected final void buildRecipes(RecipeOutput output, HolderLookup.Provider registries) {
-        this.registries = registries;
-        this.output = new RecipeOutput() {
+    protected CompletableFuture<?> run(CachedOutput output, HolderLookup.Provider registries){
+        final var list = new ArrayList<CompletableFuture<?>>();
+        buildRecipes(new RecipeOutput() {
             @Override
-            public void accept(ResourceLocation id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
-                knownRecipes.add(id);
-                output.accept(id, recipe, advancement, conditions);
+            public void accept(ResourceLocation resourceLocation, Recipe<?> recipe, @Nullable AdvancementHolder advancementHolder, ICondition... conditions) {
+                if (!knownRecipes.add(resourceLocation)) { throw new IllegalStateException("Duplicate recipe " + resourceLocation); }
+
+                list.add(DataProvider.saveStable(output, registries, Recipe.CONDITIONAL_CODEC, Optional.of(new WithConditions<>(recipe, conditions)), recipePathProvider.json(resourceLocation)));
+                if(advancementHolder != null){
+                    list.add(DataProvider.saveStable(output, registries, Advancement.CONDITIONAL_CODEC, Optional.of(new WithConditions<>(advancementHolder.value(), conditions)), advancementPathProvider.json(advancementHolder.id())));
+                }
             }
 
             @Override
             public Advancement.Builder advancement() {
-                return output.advancement();
+                return Advancement.Builder.recipeAdvancement().parent(RecipeBuilder.ROOT_RECIPE_ADVANCEMENT);
             }
-        };
-        buildRecipes();
+        }, registries);
+        return CompletableFuture.allOf(list.toArray(CompletableFuture[]::new));
     }
 
-    protected abstract void buildRecipes();
+    @Override
+    protected abstract void buildRecipes(RecipeOutput output, HolderLookup.Provider registries);
 
-    protected void stairs(ItemLike stair, ItemLike material, boolean hasStonecutting) {
+    protected void stairs(RecipeOutput output, ItemLike stair, ItemLike material, boolean hasStonecutting) {
         stairBuilder(stair, Ingredient.of(material)).unlockedBy(getHasName(material), has(material)).save(output, recipeID(stair, material));
         if (hasStonecutting) {
-            stonecutting(RecipeCategory.BUILDING_BLOCKS, stair, material, 1);
+            stonecutting(output, RecipeCategory.BUILDING_BLOCKS, stair, material, 1);
         }
     }
 
-    protected void stairs(ItemLike stair, ItemLike material, ItemLike... additionalStonecuttingMaterials) {
-        stairs(stair, material, true);
+    protected void stairs(RecipeOutput output, ItemLike stair, ItemLike material, ItemLike... additionalStonecuttingMaterials) {
+        stairs(output, stair, material, true);
         for (var mat : additionalStonecuttingMaterials) {
-            stonecutting(RecipeCategory.BUILDING_BLOCKS, stair, mat, 1);
+            stonecutting(output, RecipeCategory.BUILDING_BLOCKS, stair, mat, 1);
         }
     }
 
-    protected void slab(ItemLike slab, ItemLike material, boolean hasStonecutting) {
+    protected void slab(RecipeOutput output, ItemLike slab, ItemLike material, boolean hasStonecutting) {
         slabBuilder(RecipeCategory.BUILDING_BLOCKS, slab, Ingredient.of(material)).unlockedBy(getHasName(material), has(material)).save(output, recipeID(slab, material));
         if (hasStonecutting) {
-            stonecutting(RecipeCategory.BUILDING_BLOCKS, slab, material, 2);
+            stonecutting(output, RecipeCategory.BUILDING_BLOCKS, slab, material, 2);
         }
     }
 
-    protected void slab(ItemLike slab, ItemLike material, ItemLike... additionalStonecuttingMaterials) {
-        slab(slab, material, true);
+    protected void slab(RecipeOutput output, ItemLike slab, ItemLike material, ItemLike... additionalStonecuttingMaterials) {
+        slab(output, slab, material, true);
         for (ItemLike mat : additionalStonecuttingMaterials) {
-            stonecutting(RecipeCategory.BUILDING_BLOCKS, slab, mat, getItemName(mat).contains("slab") ? 1 : 2);
+            stonecutting(output, RecipeCategory.BUILDING_BLOCKS, slab, mat, getItemName(mat).contains("slab") ? 1 : 2);
         }
     }
 
-    protected void wall(ItemLike wall, ItemLike material, boolean hasStonecutting) {
+    protected void wall(RecipeOutput output, ItemLike wall, ItemLike material, boolean hasStonecutting) {
         wallBuilder(RecipeCategory.DECORATIONS, wall, Ingredient.of(material)).unlockedBy(getHasName(material), has(material)).save(output, recipeID(wall, material));
         if (hasStonecutting) {
-            stonecutting(RecipeCategory.DECORATIONS, wall, material, 1);
+            stonecutting(output, RecipeCategory.DECORATIONS, wall, material, 1);
         }
     }
 
-    protected void wall(ItemLike wall, ItemLike material, ItemLike... additionalStonecuttingMaterials) {
-        wall(wall, material, true);
+    protected void wall(RecipeOutput output, ItemLike wall, ItemLike material, ItemLike... additionalStonecuttingMaterials) {
+        wall(output, wall, material, true);
         for (var mat : additionalStonecuttingMaterials) {
-            stonecutting(RecipeCategory.DECORATIONS, wall, mat, 1);
+            stonecutting(output, RecipeCategory.DECORATIONS, wall, mat, 1);
         }
     }
 
-    protected void button(ItemLike button, ItemLike material, boolean hasStonecutting) {
+    protected void button(RecipeOutput output, ItemLike button, ItemLike material, boolean hasStonecutting) {
         buttonBuilder(button, Ingredient.of(material)).unlockedBy(getHasName(material), has(material)).save(output, recipeID(button, material));
         if (hasStonecutting) {
-            stonecutting(RecipeCategory.REDSTONE, button, material, 1);
+            stonecutting(output, RecipeCategory.REDSTONE, button, material, 1);
         }
     }
 
-    protected void button(ItemLike button, ItemLike material, ItemLike... additionalStonecuttingMaterials) {
-        button(button, material, true);
+    protected void button(RecipeOutput output, ItemLike button, ItemLike material, ItemLike... additionalStonecuttingMaterials) {
+        button(output, button, material, true);
         for (var item : additionalStonecuttingMaterials) {
-            stonecutting(RecipeCategory.REDSTONE, button, item, 1);
+            stonecutting(output, RecipeCategory.REDSTONE, button, item, 1);
         }
     }
 
-    protected void chiseled(ItemLike chiseled, ItemLike material, boolean hasStonecutting) {
+    protected void chiseled(RecipeOutput output, ItemLike chiseled, ItemLike material, boolean hasStonecutting) {
         chiseledBuilder(RecipeCategory.BUILDING_BLOCKS, chiseled, Ingredient.of(material)).unlockedBy(getHasName(material), has(material)).save(output, recipeID(chiseled, material));
         if (hasStonecutting) {
-            stonecutting(RecipeCategory.BUILDING_BLOCKS, chiseled, material, 1);
+            stonecutting(output, RecipeCategory.BUILDING_BLOCKS, chiseled, material, 1);
         }
     }
 
-    protected void fence(ItemLike fence, ItemLike material) {
-        fence(fence, 3, material, Items.STICK, false);
+    protected void fence(RecipeOutput output, ItemLike fence, ItemLike material) {
+        fence(output, fence, 3, material, Items.STICK, false);
     }
 
-    protected void netherFence(ItemLike fence, ItemLike material) {
-        fence(fence, 6, material, Items.NETHER_BRICK, true);
+    protected void netherFence(RecipeOutput output, ItemLike fence, ItemLike material) {
+        fence(output, fence, 6, material, Items.NETHER_BRICK, true);
     }
 
-    protected void fence(ItemLike fence, int count, ItemLike material, ItemLike stick, boolean hasStonecutting) {
+    protected void fence(RecipeOutput output, ItemLike fence, int count, ItemLike material, ItemLike stick, boolean hasStonecutting) {
         shaped(RecipeCategory.DECORATIONS, fence, count).define('W', material).define('#', stick).pattern("W#W").pattern("W#W").unlockedBy(getHasName(material), has(material)).save(output, recipeID(fence, material));
         if (hasStonecutting) {
-            stonecutting(RecipeCategory.DECORATIONS, fence, material, 1);
+            stonecutting(output, RecipeCategory.DECORATIONS, fence, material, 1);
         }
     }
 
-    protected void fenceGate(ItemLike fenceGate, ItemLike material) {
-        fenceGate(fenceGate, material, Items.STICK, false);
+    protected void fenceGate(RecipeOutput output, ItemLike fenceGate, ItemLike material) {
+        fenceGate(output, fenceGate, material, Items.STICK, false);
     }
 
-    protected void netherFenceGate(ItemLike fenceGate, ItemLike material) {
-        fenceGate(fenceGate, material, Items.NETHER_BRICK, true);
+    protected void netherFenceGate(RecipeOutput output, ItemLike fenceGate, ItemLike material) {
+        fenceGate(output, fenceGate, material, Items.NETHER_BRICK, true);
     }
 
-    protected void fenceGate(ItemLike fenceGate, ItemLike material, ItemLike stick, boolean hasStonecutting) {
+    protected void fenceGate(RecipeOutput output, ItemLike fenceGate, ItemLike material, ItemLike stick, boolean hasStonecutting) {
         shaped(RecipeCategory.REDSTONE, fenceGate).define('#', stick).define('W', material).pattern("#W#").pattern("#W#").unlockedBy(getHasName(material), has(material)).save(output, recipeID(fenceGate, material));
         if (hasStonecutting) {
-            stonecutting(RecipeCategory.REDSTONE, fenceGate, material, 1);
+            stonecutting(output, RecipeCategory.REDSTONE, fenceGate, material, 1);
         }
     }
 
-    protected void door(ItemLike door, ItemLike material) {
+    protected void door(RecipeOutput output, ItemLike door, ItemLike material) {
         doorBuilder(door, Ingredient.of(material)).unlockedBy(getHasName(material), has(material)).save(output, recipeID(door, material));
     }
 
-    protected void trapdoor(ItemLike trapdoor, ItemLike material) {
+    protected void trapdoor(RecipeOutput output, ItemLike trapdoor, ItemLike material) {
         trapdoorBuilder(trapdoor, Ingredient.of(material)).unlockedBy(getHasName(material), has(material)).save(output, recipeID(trapdoor, material));
     }
 
-    protected void torch(ItemLike torch, ItemLike flammable) {
+    protected void torch(RecipeOutput output, ItemLike torch, ItemLike flammable) {
         shaped(RecipeCategory.DECORATIONS, torch)
                 .define('#', flammable)
                 .define('|', Items.STICK)
@@ -175,7 +181,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(torch, flammable));
     }
 
-    protected void torch(ItemLike torch, TagKey<Item> flammable) {
+    protected void torch(RecipeOutput output, ItemLike torch, TagKey<Item> flammable) {
         shaped(RecipeCategory.DECORATIONS, torch)
                 .define('#', flammable)
                 .define('|', Items.STICK)
@@ -185,7 +191,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(torch, flammable));
     }
 
-    protected void campfire(ItemLike campfire, ItemLike flammable) {
+    protected void campfire(RecipeOutput output, ItemLike campfire, ItemLike flammable) {
         shaped(RecipeCategory.DECORATIONS, campfire)
                 .define('|', Items.STICK)
                 .define('#', flammable)
@@ -197,7 +203,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(campfire, flammable));
     }
 
-    protected void campfire(ItemLike campfire, TagKey<Item> flammable) {
+    protected void campfire(RecipeOutput output, ItemLike campfire, TagKey<Item> flammable) {
         shaped(RecipeCategory.DECORATIONS, campfire)
                 .define('|', Items.STICK)
                 .define('#', flammable)
@@ -209,7 +215,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(campfire, flammable));
     }
 
-    protected void lantern(ItemLike lantern, ItemLike nugget, ItemLike torch) {
+    protected void lantern(RecipeOutput output, ItemLike lantern, ItemLike nugget, ItemLike torch) {
         shaped(RecipeCategory.DECORATIONS, lantern)
                 .define('|', nugget)
                 .define('#', torch)
@@ -220,7 +226,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(lantern, nugget));
     }
 
-    protected void lantern(ItemLike lantern, TagKey<Item> nugget, ItemLike torch) {
+    protected void lantern(RecipeOutput output, ItemLike lantern, TagKey<Item> nugget, ItemLike torch) {
         shaped(RecipeCategory.DECORATIONS, lantern)
                 .define('|', nugget)
                 .define('#', torch)
@@ -231,23 +237,23 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(lantern, nugget));
     }
 
-    protected void tools(ItemLike sword, ItemLike axe, ItemLike pickaxe, ItemLike shovel, ItemLike hoe, ItemLike material) {
-        sword(sword, material);
-        axe(axe, material);
-        pickaxe(pickaxe, material);
-        shovel(shovel, material);
-        hoe(hoe, material);
+    protected void tools(RecipeOutput output, ItemLike sword, ItemLike axe, ItemLike pickaxe, ItemLike shovel, ItemLike hoe, ItemLike material) {
+        sword(output, sword, material);
+        axe(output, axe, material);
+        pickaxe(output, pickaxe, material);
+        shovel(output, shovel, material);
+        hoe(output, hoe, material);
     }
 
-    protected void tools(ItemLike sword, ItemLike axe, ItemLike pickaxe, ItemLike shovel, ItemLike hoe, TagKey<Item> material) {
-        sword(sword, material);
-        axe(axe, material);
-        pickaxe(pickaxe, material);
-        shovel(shovel, material);
-        hoe(hoe, material);
+    protected void tools(RecipeOutput output, ItemLike sword, ItemLike axe, ItemLike pickaxe, ItemLike shovel, ItemLike hoe, TagKey<Item> material) {
+        sword(output, sword, material);
+        axe(output, axe, material);
+        pickaxe(output, pickaxe, material);
+        shovel(output, shovel, material);
+        hoe(output, hoe, material);
     }
 
-    protected void sword(ItemLike sword, ItemLike material) {
+    protected void sword(RecipeOutput output, ItemLike sword, ItemLike material) {
         shaped(RecipeCategory.COMBAT, sword)
                 .define('#', material)
                 .define('|', Items.STICK)
@@ -258,7 +264,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(sword, material));
     }
 
-    protected void sword(ItemLike sword, TagKey<Item> material) {
+    protected void sword(RecipeOutput output, ItemLike sword, TagKey<Item> material) {
         shaped(RecipeCategory.COMBAT, sword)
                 .define('#', material)
                 .define('|', Items.STICK)
@@ -269,7 +275,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(sword, material));
     }
 
-    protected void axe(ItemLike axe, ItemLike material) {
+    protected void axe(RecipeOutput output, ItemLike axe, ItemLike material) {
         shaped(RecipeCategory.TOOLS, axe)
                 .define('#', material)
                 .define('|', Items.STICK)
@@ -280,7 +286,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(axe, material));
     }
 
-    protected void axe(ItemLike axe, TagKey<Item> material) {
+    protected void axe(RecipeOutput output, ItemLike axe, TagKey<Item> material) {
         shaped(RecipeCategory.TOOLS, axe)
                 .define('#', material)
                 .define('|', Items.STICK)
@@ -291,7 +297,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(axe, material));
     }
 
-    protected void pickaxe(ItemLike pickaxe, ItemLike material) {
+    protected void pickaxe(RecipeOutput output, ItemLike pickaxe, ItemLike material) {
         shaped(RecipeCategory.TOOLS, pickaxe)
                 .define('#', material)
                 .define('|', Items.STICK)
@@ -302,7 +308,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(pickaxe, material));
     }
 
-    protected void pickaxe(ItemLike pickaxe, TagKey<Item> material) {
+    protected void pickaxe(RecipeOutput output, ItemLike pickaxe, TagKey<Item> material) {
         shaped(RecipeCategory.TOOLS, pickaxe)
                 .define('#', material)
                 .define('|', Items.STICK)
@@ -313,7 +319,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(pickaxe, material));
     }
 
-    protected void shovel(ItemLike shovel, ItemLike material) {
+    protected void shovel(RecipeOutput output, ItemLike shovel, ItemLike material) {
         shaped(RecipeCategory.TOOLS, shovel)
                 .define('#', material)
                 .define('|', Items.STICK)
@@ -324,7 +330,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(shovel, material));
     }
 
-    protected void shovel(ItemLike shovel, TagKey<Item> material) {
+    protected void shovel(RecipeOutput output, ItemLike shovel, TagKey<Item> material) {
         shaped(RecipeCategory.TOOLS, shovel)
                 .define('#', material)
                 .define('|', Items.STICK)
@@ -335,7 +341,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(shovel, material));
     }
 
-    protected void hoe(ItemLike hoe, ItemLike material) {
+    protected void hoe(RecipeOutput output, ItemLike hoe, ItemLike material) {
         shaped(RecipeCategory.TOOLS, hoe)
                 .define('#', material)
                 .define('|', Items.STICK)
@@ -346,7 +352,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(hoe, material));
     }
 
-    protected void hoe(ItemLike hoe, TagKey<Item> material) {
+    protected void hoe(RecipeOutput output, ItemLike hoe, TagKey<Item> material) {
         shaped(RecipeCategory.TOOLS, hoe)
                 .define('#', material)
                 .define('|', Items.STICK)
@@ -357,21 +363,21 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(hoe, material));
     }
 
-    protected void armor(ItemLike helmet, ItemLike chestplate, ItemLike leggings, ItemLike boots, ItemLike material) {
-        helmet(helmet, material);
-        chestplate(chestplate, material);
-        leggings(leggings, material);
-        boots(boots, material);
+    protected void armor(RecipeOutput output, ItemLike helmet, ItemLike chestplate, ItemLike leggings, ItemLike boots, ItemLike material) {
+        helmet(output, helmet, material);
+        chestplate(output, chestplate, material);
+        leggings(output, leggings, material);
+        boots(output, boots, material);
     }
 
-    protected void armor(ItemLike helmet, ItemLike chestplate, ItemLike leggings, ItemLike boots, TagKey<Item> material) {
-        helmet(helmet, material);
-        chestplate(chestplate, material);
-        leggings(leggings, material);
-        boots(boots, material);
+    protected void armor(RecipeOutput output, ItemLike helmet, ItemLike chestplate, ItemLike leggings, ItemLike boots, TagKey<Item> material) {
+        helmet(output, helmet, material);
+        chestplate(output, chestplate, material);
+        leggings(output, leggings, material);
+        boots(output, boots, material);
     }
 
-    protected void helmet(ItemLike helmet, ItemLike material) {
+    protected void helmet(RecipeOutput output, ItemLike helmet, ItemLike material) {
         shaped(RecipeCategory.COMBAT, helmet).define('#', material)
                 .pattern("###")
                 .pattern("# #")
@@ -379,7 +385,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(helmet, material));
     }
 
-    protected void helmet(ItemLike helmet, TagKey<Item> material) {
+    protected void helmet(RecipeOutput output, ItemLike helmet, TagKey<Item> material) {
         shaped(RecipeCategory.COMBAT, helmet).define('#', material)
                 .pattern("###")
                 .pattern("# #")
@@ -387,7 +393,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(helmet, material));
     }
 
-    protected void chestplate(ItemLike chestplate, ItemLike material) {
+    protected void chestplate(RecipeOutput output, ItemLike chestplate, ItemLike material) {
         shaped(RecipeCategory.COMBAT, chestplate).define('#', material)
                 .pattern("# #")
                 .pattern("###")
@@ -396,7 +402,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(chestplate, material));
     }
 
-    protected void chestplate(ItemLike chestplate, TagKey<Item> material) {
+    protected void chestplate(RecipeOutput output, ItemLike chestplate, TagKey<Item> material) {
         shaped(RecipeCategory.COMBAT, chestplate).define('#', material)
                 .pattern("# #")
                 .pattern("###")
@@ -405,7 +411,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(chestplate, material));
     }
 
-    protected void leggings(ItemLike leggings, ItemLike material) {
+    protected void leggings(RecipeOutput output, ItemLike leggings, ItemLike material) {
         shaped(RecipeCategory.COMBAT, leggings).define('#', material)
                 .pattern("###")
                 .pattern("# #")
@@ -414,7 +420,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(leggings, material));
     }
 
-    protected void leggings(ItemLike leggings, TagKey<Item> material) {
+    protected void leggings(RecipeOutput output, ItemLike leggings, TagKey<Item> material) {
         shaped(RecipeCategory.COMBAT, leggings).define('#', material)
                 .pattern("###")
                 .pattern("# #")
@@ -423,7 +429,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(leggings, material));
     }
 
-    protected void boots(ItemLike boots, ItemLike material) {
+    protected void boots(RecipeOutput output, ItemLike boots, ItemLike material) {
         shaped(RecipeCategory.COMBAT, boots).define('#', material)
                 .pattern("# #")
                 .pattern("# #")
@@ -431,7 +437,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(boots, material));
     }
 
-    protected void boots(ItemLike boots, TagKey<Item> material) {
+    protected void boots(RecipeOutput output, ItemLike boots, TagKey<Item> material) {
         shaped(RecipeCategory.COMBAT, boots).define('#', material)
                 .pattern("# #")
                 .pattern("# #")
@@ -439,7 +445,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(boots, material));
     }
 
-    protected void fourConversion(RecipeCategory category, ItemLike to, int count, ItemLike from) {
+    protected void fourConversion(RecipeOutput output, RecipeCategory category, ItemLike to, int count, ItemLike from) {
         shaped(category, to, count).define('#', from)
                 .pattern("##")
                 .pattern("##")
@@ -447,21 +453,21 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, recipeID(to, from));
     }
 
-    protected void nineBlockStorage(RecipeCategory category, ItemLike unpacked, ItemLike packed) {
+    protected void nineBlockStorage(RecipeOutput output, RecipeCategory category, ItemLike unpacked, ItemLike packed) {
         shapeless(category, unpacked, 9).requires(packed).unlockedBy(getHasName(packed), has(packed)).save(output, recipeID(unpacked, packed));
         shaped(category, packed).define('#', unpacked).pattern("###").pattern("###").pattern("###").unlockedBy(getHasName(unpacked), has(unpacked)).save(output, recipeID(packed, unpacked));
     }
 
-    protected void combine(RecipeCategory category, ItemLike result, ItemLike block, ItemLike moss) {
+    protected void combine(RecipeOutput output, RecipeCategory category, ItemLike result, ItemLike block, ItemLike moss) {
         shapeless(category, result).requires(block).requires(moss).unlockedBy(getHasName(block), has(block)).save(output, recipeID(result, block));
     }
 
-    protected void combine(RecipeCategory category, ItemLike result, TagKey<Item> block, TagKey<Item> moss) {
+    protected void combine(RecipeOutput output, RecipeCategory category, ItemLike result, TagKey<Item> block, TagKey<Item> moss) {
         shapeless(category, result).requires(block).requires(moss).unlockedBy(getHasName(block), has(block)).save(output, recipeID(result, block));
     }
 
     @Deprecated
-    protected void dying(TagKey<Item> dyedItems, String idPattern, String group) {
+    protected void dying(RecipeOutput output, TagKey<Item> dyedItems, String idPattern, String group) {
         for (var dye : DyeColor.values()) {
             var resultID = locate(idPattern.replace("{color}", dye.getName()));
             var dyeID = ResourceLocation.withDefaultNamespace(dye.getName() + "_dye");
@@ -474,7 +480,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
         }
     }
 
-    public void dyeing8(RecipeCategory category, ItemLike result, TagKey<Item> source, ItemLike dye, String group) {
+    protected void dyeing8(RecipeOutput output, RecipeCategory category, ItemLike result, TagKey<Item> source, ItemLike dye, String group) {
         shaped(category, result, 8)
                 .define('#', source)
                 .define('X', dye)
@@ -486,7 +492,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, dyeingRecipeID(result, dye));
     }
 
-    public void dyeing8(RecipeCategory category, ItemLike result, ItemLike source, ItemLike dye, String group) {
+    protected void dyeing8(RecipeOutput output, RecipeCategory category, ItemLike result, ItemLike source, ItemLike dye, String group) {
         shaped(category, result, 8)
                 .define('#', source)
                 .define('X', dye)
@@ -498,7 +504,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
                 .save(output, dyeingRecipeID(result, dye));
     }
 
-    protected void dyeing1(RecipeCategory category, ItemLike result, ItemLike source, ItemLike dye, String group) {
+    protected void dyeing1(RecipeOutput output, RecipeCategory category, ItemLike result, ItemLike source, ItemLike dye, String group) {
         shapeless(category, result)
                 .requires(source).requires(dye).group(group)
                 .unlockedBy(getHasName(source), has(source))
@@ -506,7 +512,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
 
     }
 
-    protected void dyeing1(RecipeCategory category, ItemLike result, TagKey<Item> source, ItemLike dye, String group) {
+    protected void dyeing1(RecipeOutput output, RecipeCategory category, ItemLike result, TagKey<Item> source, ItemLike dye, String group) {
         shapeless(category, result)
                 .requires(source).requires(dye).group(group)
                 .unlockedBy(getHasName(source), has(source))
@@ -514,48 +520,44 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
 
     }
 
-    protected void generateRecipes(BlockFamily family, FeatureFlagSet flagSet) {
-        generateRecipes(output, family, flagSet);
-    }
-
-    protected void generateSmeltingConversionRecipes(BlockFamily resultFamily, BlockFamily baseFamily, FeatureFlagSet flagSet) {
+    protected void generateSmeltingConversionRecipes(RecipeOutput output, BlockFamily resultFamily, BlockFamily baseFamily, FeatureFlagSet flagSet) {
         resultFamily.getVariants().forEach((variant, result) -> {
             if (result.requiredFeatures().isSubsetOf(flagSet)) {
                 var base = baseFamily.get(variant);
                 if (base != null && base.requiredFeatures().isSubsetOf(flagSet)) {
-                    smelting(variant == BlockFamily.Variant.WALL ? RecipeCategory.DECORATIONS : RecipeCategory.BUILDING_BLOCKS, result, base, 0.1F, 200);
+                    smelting(output, variant == BlockFamily.Variant.WALL ? RecipeCategory.DECORATIONS : RecipeCategory.BUILDING_BLOCKS, result, base, 0.1F, 200);
                 }
             }
         });
     }
 
-    protected void generateStonecuttingConversionRecipes(BlockFamily resultFamily, BlockFamily baseFamily, FeatureFlagSet flagSet) {
+    protected void generateStonecuttingConversionRecipes(RecipeOutput output, BlockFamily resultFamily, BlockFamily baseFamily, FeatureFlagSet flagSet) {
         resultFamily.getVariants().forEach((variant, result) -> {
             if (result.requiredFeatures().isSubsetOf(flagSet)) {
                 var base = baseFamily.get(variant);
                 if (base != null && base.requiredFeatures().isSubsetOf(flagSet)) {
-                    stonecutting(variant == BlockFamily.Variant.WALL ? RecipeCategory.DECORATIONS : RecipeCategory.BUILDING_BLOCKS, result, base, 1);
+                    stonecutting(output, variant == BlockFamily.Variant.WALL ? RecipeCategory.DECORATIONS : RecipeCategory.BUILDING_BLOCKS, result, base, 1);
                 }
             }
         });
     }
 
-    protected void oreSmelting(ItemLike ingot, ItemLike raw) {
-        smelting(RecipeCategory.MISC, ingot, raw, 0.7f, 200);
-        blasting(RecipeCategory.MISC, ingot, raw, 0.7f, 100);
+    protected void oreSmelting(RecipeOutput output, ItemLike ingot, ItemLike raw) {
+        smelting(output, RecipeCategory.MISC, ingot, raw, 0.7f, 200);
+        blasting(output, RecipeCategory.MISC, ingot, raw, 0.7f, 100);
     }
 
-    protected void oreSmelting(ItemLike ingot, TagKey<Item> raw) {
-        smelting(RecipeCategory.MISC, ingot, raw, 0.7f, 200);
-        blasting(RecipeCategory.MISC, ingot, raw, 0.7f, 100);
+    protected void oreSmelting(RecipeOutput output, ItemLike ingot, TagKey<Item> raw) {
+        smelting(output, RecipeCategory.MISC, ingot, raw, 0.7f, 200);
+        blasting(output, RecipeCategory.MISC, ingot, raw, 0.7f, 100);
     }
 
-    protected void stoneSmelting(ItemLike ingot, TagKey<Item> raw) {
-        smelting(RecipeCategory.BUILDING_BLOCKS, ingot, raw, 0.1f, 200);
+    protected void stoneSmelting(RecipeOutput output, ItemLike ingot, TagKey<Item> raw) {
+        smelting(output, RecipeCategory.BUILDING_BLOCKS, ingot, raw, 0.1f, 200);
     }
 
-    protected void stoneSmelting(ItemLike ingot, ItemLike raw) {
-        smelting(RecipeCategory.BUILDING_BLOCKS, ingot, raw, 0.1f, 200);
+    protected void stoneSmelting(RecipeOutput output, ItemLike ingot, ItemLike raw) {
+        smelting(output, RecipeCategory.BUILDING_BLOCKS, ingot, raw, 0.1f, 200);
     }
 
     protected ShapedRecipeBuilder shaped(RecipeCategory category, ItemLike result) {
@@ -574,39 +576,39 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
         return ShapelessRecipeBuilder.shapeless(category, result, count);
     }
 
-    protected void shapeless(RecipeCategory category, ItemLike result, int countR, ItemLike material, int countM) {
+    protected void shapeless(RecipeOutput output, RecipeCategory category, ItemLike result, int countR, ItemLike material, int countM) {
         shapeless(category, result, countR).requires(material, countM).unlockedBy(getHasName(material), has(material)).save(output, recipeID(result, material));
     }
 
-    protected void shapeless(RecipeCategory category, ItemLike result, int countR, TagKey<Item> material, int countM) {
+    protected void shapeless(RecipeOutput output, RecipeCategory category, ItemLike result, int countR, TagKey<Item> material, int countM) {
         shapeless(category, result, countR).requires(Ingredient.of(material), countM).unlockedBy(getHasName(material), has(material)).save(output, recipeID(result, material));
     }
 
-    protected void stonecutting(RecipeCategory category, ItemLike result, ItemLike material, int count) {
+    protected void stonecutting(RecipeOutput output, RecipeCategory category, ItemLike result, ItemLike material, int count) {
         SingleItemRecipeBuilder.stonecutting(Ingredient.of(material), category, result, count).unlockedBy(getHasName(material), has(material)).save(output, stonecuttingRecipeID(result, material));
     }
 
-    protected void smelting(RecipeCategory category, ItemLike result, ItemLike ingredient, float xp, int time) {
+    protected void smelting(RecipeOutput output, RecipeCategory category, ItemLike result, ItemLike ingredient, float xp, int time) {
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(ingredient), category, result, xp, time).unlockedBy(getHasName(ingredient), has(ingredient)).save(output, smeltingRecipeID(result, ingredient));
     }
 
-    protected void smelting(RecipeCategory category, ItemLike result, TagKey<Item> ingredient, float xp, int time) {
+    protected void smelting(RecipeOutput output, RecipeCategory category, ItemLike result, TagKey<Item> ingredient, float xp, int time) {
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(ingredient), category, result, xp, time).unlockedBy(getHasName(ingredient), has(ingredient)).save(output, smeltingRecipeID(result, ingredient));
     }
 
-    protected void blasting(RecipeCategory category, ItemLike result, ItemLike ingredient, float xp, int time) {
+    protected void blasting(RecipeOutput output, RecipeCategory category, ItemLike result, ItemLike ingredient, float xp, int time) {
         SimpleCookingRecipeBuilder.blasting(Ingredient.of(ingredient), category, result, xp, time).unlockedBy(getHasName(ingredient), has(ingredient)).save(output, blastingRecipeID(result, ingredient));
     }
 
-    protected void blasting(RecipeCategory category, ItemLike result, TagKey<Item> ingredient, float xp, int time) {
+    protected void blasting(RecipeOutput output, RecipeCategory category, ItemLike result, TagKey<Item> ingredient, float xp, int time) {
         SimpleCookingRecipeBuilder.blasting(Ingredient.of(ingredient), category, result, xp, time).unlockedBy(getHasName(ingredient), has(ingredient)).save(output, blastingRecipeID(result, ingredient));
     }
 
-    protected void smoking(ItemLike result, ItemLike ingredient, float xp, int time) {
+    protected void smoking(RecipeOutput output, ItemLike result, ItemLike ingredient, float xp, int time) {
         SimpleCookingRecipeBuilder.smoking(Ingredient.of(ingredient), RecipeCategory.FOOD, result, xp, time).unlockedBy(getHasName(ingredient), has(ingredient)).save(output, smokingRecipeID(result, ingredient));
     }
 
-    protected void smoking(ItemLike result, TagKey<Item> ingredient, float xp, int time) {
+    protected void smoking(RecipeOutput output, ItemLike result, TagKey<Item> ingredient, float xp, int time) {
         SimpleCookingRecipeBuilder.smoking(Ingredient.of(ingredient), RecipeCategory.FOOD, result, xp, time).unlockedBy(getHasName(ingredient), has(ingredient)).save(output, smokingRecipeID(result, ingredient));
     }
 
@@ -719,18 +721,18 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
             this.featureFlags = featureFlags;
         }
 
-        public FamilyBuilder generate() {
-            generateRecipes(family, featureFlags);
+        public FamilyBuilder generate(RecipeOutput output) {
+            generateRecipes(output, family, featureFlags);
             return this;
         }
 
-        public FamilyBuilder generateStonecuttingConversions(BlockFamily baseFamily) {
-            generateStonecuttingConversionRecipes(family, baseFamily, featureFlags);
+        public FamilyBuilder generateStonecuttingConversions(RecipeOutput output, BlockFamily baseFamily) {
+            generateStonecuttingConversionRecipes(output, family, baseFamily, featureFlags);
             return this;
         }
 
-        public FamilyBuilder generateSmeltingConversions(BlockFamily baseFamily) {
-            generateSmeltingConversionRecipes(family, baseFamily, featureFlags);
+        public FamilyBuilder generateSmeltingConversions(RecipeOutput output, BlockFamily baseFamily) {
+            generateSmeltingConversionRecipes(output, family, baseFamily, featureFlags);
             return this;
         }
     }

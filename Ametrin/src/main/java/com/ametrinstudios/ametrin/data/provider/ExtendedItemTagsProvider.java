@@ -3,10 +3,10 @@ package com.ametrinstudios.ametrin.data.provider;
 import com.ametrinstudios.ametrin.data.ItemTagProviderRule;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -20,8 +20,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
 public abstract class ExtendedItemTagsProvider extends ItemTagsProvider {
-    private final List<Item> excludedItems = new ArrayList<>();
-    private final List<ItemTagProviderRule> itemTagProviderRules = new ArrayList<>();
+    protected final List<Item> excludedItems = new ArrayList<>();
+    protected final List<ItemTagProviderRule> itemTagProviderRules = new ArrayList<>();
 
     public ExtendedItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, CompletableFuture<TagLookup<Block>> blockTags, String modId, @Nullable ExistingFileHelper existingFileHelper) {
         super(output, lookupProvider, blockTags, modId, existingFileHelper);

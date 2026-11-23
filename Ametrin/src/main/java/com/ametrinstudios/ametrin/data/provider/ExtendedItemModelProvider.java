@@ -18,7 +18,6 @@ import java.util.function.Supplier;
 
 import static com.ametrinstudios.ametrin.data.DataProviderExtensions.*;
 
-//TODO: rewrite this mess... (come up with a better idea)
 public abstract class ExtendedItemModelProvider extends ItemModelProvider {
     protected final ModelFile generated = getExistingFile(mcLoc("item/generated"));
     private final ModelFile spawnEgg = getExistingFile(mcLoc("item/template_spawn_egg"));
