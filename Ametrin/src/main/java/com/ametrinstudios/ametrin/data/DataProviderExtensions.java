@@ -21,11 +21,14 @@ public final class DataProviderExtensions {
      */
     private static final HashSet<String> plankIndicators = new HashSet<>();
 
-
+    // remove in 26.4
+    @Deprecated(forRemoval = true)
     public static void addPlankIndicator(String indicator) {
         plankIndicators.add(indicator);
     }
 
+    // remove in 26.4
+    @Deprecated(forRemoval = true)
     public static boolean isPlank(String name) {
         for (var indicator : plankIndicators) {
             if (name.contains(indicator)) return true;
@@ -33,6 +36,8 @@ public final class DataProviderExtensions {
         return false;
     }
 
+    // remove in 26.4
+    @Deprecated(forRemoval = true)
     public static boolean shouldAppendS(String name) {
         return name.matches(".*brick(?!s).*|.*tile(?!s).*");
     }
@@ -45,6 +50,8 @@ public final class DataProviderExtensions {
         return name.matches(".*(wood|hyphae).*");
     }
 
+    // remove in 26.4
+    @Deprecated(forRemoval = true)
     public static boolean isWooden(String name) {
         return isLog(name) || isWood(name) || name.contains("plank") || isPlank(name);
     }
@@ -62,7 +69,7 @@ public final class DataProviderExtensions {
     }
 
     public static Identifier getBlockKey(Block block) {
-        return getBlockResouceKey(block).identifier();
+        return getBlockResourceKey(block).identifier();
     }
 
     public static BlockItemId getBlockItemId(DeferredBlock<? extends Block> blockItem) {
@@ -70,7 +77,7 @@ public final class DataProviderExtensions {
     }
 
     public static BlockItemId getBlockItemId(Block blockItem) {
-        return new BlockItemId(getBlockResouceKey(blockItem), getItemResourceKey(blockItem));
+        return new BlockItemId(getBlockResourceKey(blockItem), getItemResourceKey(blockItem));
     }
 
     public static ResourceKey<Item> getItemResourceKey(Item item) {
@@ -81,16 +88,24 @@ public final class DataProviderExtensions {
         return getItemResourceKey(item.asItem());
     }
 
+    public static ResourceKey<Block> getBlockResourceKey(Block block) {
+        return BuiltInRegistries.BLOCK.getResourceKey(block).orElseThrow();
+    }
+
+    // remove in 26.4
+    @Deprecated(forRemoval = true)
     public static ResourceKey<Block> getBlockResouceKey(Block block) {
         return BuiltInRegistries.BLOCK.getResourceKey(block).orElseThrow();
     }
 
-    @Deprecated
+    // remove in 26.4
+    @Deprecated(forRemoval = true)
     public static BlockItemTagId getColorBlockItemTag(DyeColor color) {
         return Tags.BlockItems.DYED_COLORS.pick(color);
     }
 
-    @Deprecated
+    // remove in 26.4
+    @Deprecated(forRemoval = true)
     public static TagKey<Block> getColorBlockTag(DyeColor color) {
         return Tags.BlockItems.DYED_COLORS.pick(color).block();
     }

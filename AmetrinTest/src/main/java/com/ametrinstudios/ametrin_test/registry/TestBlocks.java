@@ -1,5 +1,6 @@
 package com.ametrinstudios.ametrin_test.registry;
 
+import com.ametrinstudios.ametrin.data.family.BlockFamilyContainer;
 import com.ametrinstudios.ametrin.world.block.CustomHeadBlock;
 import com.ametrinstudios.ametrin.world.block.CustomWallHeadBlock;
 import com.ametrinstudios.ametrin.world.block.PortalBlock;
@@ -20,6 +21,7 @@ import static com.ametrinstudios.ametrin.world.block.helper.BlockRegisterHelper.
 
 public final class TestBlocks {
     public static final DeferredRegister.Blocks REGISTER = DeferredRegister.createBlocks(AmetrinTestMod.MOD_ID);
+    public static final BlockFamilyContainer BLOCK_FAMILIES = new BlockFamilyContainer(REGISTER, TestItems.REGISTER);
 
     private static final BlockBehaviour.Properties DEFAULT_PROPERTIES = copyProperties(Blocks.STONE);
 

@@ -34,13 +34,7 @@ public final class AmetrinTestMod {
     }
 
     public static void gatherRegistryEntries(final GatherDataRegistryEntriesEvent event) {
-//        event.createReloadableRegistryObjects(new RegistrySetBuilder()
-//                .add(Registries.LOOT_TABLE, TestLootTableProvider.create())
-//                .add(TestRecipeProvider.create())
-//        );
-
         event.recipe(TestRecipeProvider::new);
-//        event.add(TestRecipeProvider.create());
         event.lootTable(
                 new LootTableProvider.SubProviderEntry(TestBlockLootProvider::new, LootContextParamSets.BLOCK),
                 new LootTableProvider.SubProviderEntry(TestChestLootProvider::new, LootContextParamSets.CHEST)

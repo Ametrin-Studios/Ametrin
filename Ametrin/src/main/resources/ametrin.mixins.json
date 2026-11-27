@@ -5,7 +5,8 @@
   "mixins": [
     "MixinBlockBehaviorProperties",
     "MixinBlockModelGenerators",
-    "MixinBlockModelGeneratorsBlockFamilyProvider"
+    "MixinBlockModelGeneratorsBlockFamilyProvider",
+    "BlockFamilyAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

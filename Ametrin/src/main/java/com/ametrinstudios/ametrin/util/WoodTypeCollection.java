@@ -140,7 +140,7 @@ public record WoodTypeCollection<T>(Map<WoodType, T> map) {
     }
 
     public Optional<T> pick(WoodType woodType) {
-        return Optional.of(map.get(woodType));
+        return Optional.ofNullable(map.get(woodType));
     }
 
     public <U> WoodTypeCollection<U> map(BiFunction<WoodType, T, U> mapper) {
