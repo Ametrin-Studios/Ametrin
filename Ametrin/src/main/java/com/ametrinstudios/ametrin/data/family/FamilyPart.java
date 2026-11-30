@@ -21,24 +21,51 @@ import java.util.function.UnaryOperator;
 public interface FamilyPart {
     void register(Context context);
 
-    static FamilyPart existing(BlockFamily.Variant variant, DeferredBlock<? extends Block> block) {
-        return context -> context.variants().put(variant, block);
-    }
-
-    static Simple<StairBlock> STAIRS = new Simple<>(BlockFamily.Variant.STAIRS, "_stairs", (block, properties) -> new StairBlock(block.defaultBlockState(), properties), BlockRegisterHelper::stairProperties, Optional.of(UnaryOperator.identity()));
-    static Simple<SlabBlock> SLAB = new Simple<>(BlockFamily.Variant.SLAB, "_slab", (block, properties) -> new SlabBlock(properties), BlockRegisterHelper::slabProperties, Optional.of(UnaryOperator.identity()));
-    static Simple<SlabBlock> HORIZONTAL_AXIS_ALIGNED_SLAB = FamilyPart.SLAB.factory((block, properties) -> new HorizontalAxisAlignedSlabBlock(properties));
-    static Simple<SlabBlock> HORIZONTAL_ROTATED_SLAB = FamilyPart.SLAB.factory((block, properties) -> new HorizontalRotatedSlabBlock(properties));
-    static Simple<WallBlock> WALL = new Simple<>(BlockFamily.Variant.WALL, "_wall", (block, properties) -> new WallBlock(properties), BlockRegisterHelper::wallProperties, Optional.of(UnaryOperator.identity()));
-    static Simple<FenceBlock> FENCE = new Simple<>(BlockFamily.Variant.FENCE, "_fence", (block, properties) -> new FenceBlock(properties), BlockRegisterHelper::fenceProperties, Optional.of(UnaryOperator.identity()));
+    Simple<StairBlock> STAIRS = new Simple<>(BlockFamily.Variant.STAIRS, "_stairs", (block, properties) -> new StairBlock(block.defaultBlockState(), properties), BlockRegisterHelper::stairProperties, Optional.of(UnaryOperator.identity()));
+    Simple<SlabBlock> SLAB = new Simple<>(BlockFamily.Variant.SLAB, "_slab", (block, properties) -> new SlabBlock(properties), BlockRegisterHelper::slabProperties, Optional.of(UnaryOperator.identity()));
+    Simple<SlabBlock> HORIZONTAL_AXIS_ALIGNED_SLAB = FamilyPart.SLAB.factory((block, properties) -> new HorizontalAxisAlignedSlabBlock(properties));
+    Simple<SlabBlock> HORIZONTAL_ROTATED_SLAB = FamilyPart.SLAB.factory((block, properties) -> new HorizontalRotatedSlabBlock(properties));
+    Simple<WallBlock> WALL = new Simple<>(BlockFamily.Variant.WALL, "_wall", (block, properties) -> new WallBlock(properties), BlockRegisterHelper::wallProperties, Optional.of(UnaryOperator.identity()));
+    Simple<FenceBlock> FENCE = new Simple<>(BlockFamily.Variant.FENCE, "_fence", (block, properties) -> new FenceBlock(properties), BlockRegisterHelper::fenceProperties, Optional.of(UnaryOperator.identity()));
 
     static Simple<FenceGateBlock> fenceGate(WoodType woodType) {
         return new Simple<>(BlockFamily.Variant.FENCE_GATE, "_fence_gate", (block, properties) -> new FenceGateBlock(woodType, properties), BlockRegisterHelper::fenceGateProperties, Optional.of(UnaryOperator.identity()));
     }
 
-    record Context(String nameStem, DeferredBlock<? extends Block> base,
-                   Map<BlockFamily.Variant, DeferredBlock<? extends Block>> variants,
-                   DeferredRegister.Blocks blockRegister, DeferredRegister.Items itemRegister) {
+    static FamilyPart existing(BlockFamily.Variant variant, DeferredBlock<? extends Block> block) {
+        return context -> context.put(variant, block);
+    }
+
+    final class Context {
+        private final String nameStem;
+        private final DeferredBlock<? extends Block> base;
+        private final Map<BlockFamily.Variant, DeferredBlock<? extends Block>> variants;
+        private final DeferredRegister.Blocks blockRegister;
+        private final DeferredRegister.Items itemRegister;
+
+        public Context(String nameStem, DeferredBlock<? extends Block> base, Map<BlockFamily.Variant, DeferredBlock<? extends Block>> variants, DeferredRegister.Blocks blockRegister, DeferredRegister.Items itemRegister) {
+            this.nameStem = nameStem;
+            this.base = base;
+            this.variants = variants;
+            this.blockRegister = blockRegister;
+            this.itemRegister = itemRegister;
+        }
+
+        public String nameStem() {
+            return nameStem;
+        }
+
+        public DeferredBlock<? extends Block> base() {
+            return base;
+        }
+
+        public DeferredRegister.Blocks blockRegister() {
+            return blockRegister;
+        }
+
+        public DeferredRegister.Items itemRegister() {
+            return itemRegister;
+        }
 
         public void put(BlockFamily.Variant variant, DeferredBlock<? extends Block> block) {
             if (variants.putIfAbsent(variant, block) != null) {
@@ -47,10 +74,7 @@ public interface FamilyPart {
         }
     }
 
-    record Simple<B extends Block>(BlockFamily.Variant variant, String suffix,
-                                   BiFunction<Block, BlockBehaviour.Properties, B> factory,
-                                   Function<Block, BlockBehaviour.Properties> properties,
-                                   Optional<UnaryOperator<Item.Properties>> itemProperties) implements FamilyPart {
+    record Simple<B extends Block>(BlockFamily.Variant variant, String suffix, BiFunction<Block, BlockBehaviour.Properties, B> factory, Function<Block, BlockBehaviour.Properties> properties, Optional<UnaryOperator<Item.Properties>> itemProperties) implements FamilyPart {
 
         public <R extends Block> Simple<R> factory(BiFunction<Block, BlockBehaviour.Properties, R> factory) {
             return new Simple<>(variant, suffix, factory, properties, itemProperties);

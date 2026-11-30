@@ -9,11 +9,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.BiConsumer;
+import java.util.*;
 
 public final class DeferredBlockFamily {
 
@@ -46,13 +42,10 @@ public final class DeferredBlockFamily {
         return set.baseBlock();
     }
 
-    public Map<BlockFamily.Variant, DeferredBlock<? extends Block>> variants() {
-        return set.variants();
-    }
-
     public DeferredBlock<? extends Block> pick(BlockFamily.Variant variant) {
         return set.pick(variant);
     }
+
     public Optional<DeferredBlock<? extends Block>> pickOrEmpty(BlockFamily.Variant variant) {
         return set.pickOrEmpty(variant);
     }
@@ -98,10 +91,6 @@ public final class DeferredBlockFamily {
         }
 
         return vanilla;
-    }
-
-    public static void zipCommonApply(DeferredBlockFamily first, DeferredBlockFamily second, BiConsumer<DeferredBlock<? extends Block>, DeferredBlock<? extends Block>> consumer) {
-        BlockVariantSet.zipCommonApply(first.set, second.set, consumer);
     }
 
     public static DeferredBlockFamily.Builder existing(DeferredBlock<? extends Block> baseBlock) {
@@ -165,9 +154,10 @@ public final class DeferredBlockFamily {
         }
 
         public DeferredBlockFamily build(DeferredRegister.Blocks blockRegister, DeferredRegister.Items itemRegister) {
-            var context = new FamilyPart.Context(nameStem, base, Maps.newEnumMap(BlockFamily.Variant.class), blockRegister, itemRegister);
+            var variants = Maps.<BlockFamily.Variant, DeferredBlock<? extends Block>>newEnumMap(BlockFamily.Variant.class);
+            var context = new FamilyPart.Context(nameStem, base, variants, blockRegister, itemRegister);
             parts.forEach(part -> part.register(context));
-            var set = new BlockVariantSet<>(base, Maps.immutableEnumMap(context.variants()));
+            var set = new BlockVariantSet<>(base, variants);
             return new DeferredBlockFamily(set, generateModel, generateCraftingRecipe, generateSmeltingRecipe, generateStonecutterRecipe, recipeGroupPrefix, recipeUnlockedBy);
         }
     }

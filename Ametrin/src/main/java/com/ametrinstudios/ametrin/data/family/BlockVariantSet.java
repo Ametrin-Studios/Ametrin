@@ -1,6 +1,7 @@
 package com.ametrinstudios.ametrin.data.family;
 
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import net.minecraft.data.BlockFamily;
 import org.apache.commons.lang3.function.TriConsumer;
@@ -14,6 +15,11 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 public record BlockVariantSet<T>(T baseBlock, Map<BlockFamily.Variant, T> variants) {
+
+    public BlockVariantSet {
+        variants = Maps.immutableEnumMap(variants);
+    }
+
     public Stream<T> stream() {
         return Stream.concat(Stream.of(baseBlock), variants.values().stream());
     }
