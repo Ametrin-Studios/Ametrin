@@ -12,8 +12,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.*;
 
 public final class DeferredBlockFamily {
-
-
+    private final boolean generateForBase;
     private final BlockVariantSet<DeferredBlock<? extends Block>> set;
     private final boolean generateModel;
     private final boolean generateCraftingRecipe;
@@ -24,7 +23,8 @@ public final class DeferredBlockFamily {
     private @Nullable BlockFamily vanilla;
 
 
-    private DeferredBlockFamily(BlockVariantSet<DeferredBlock<? extends Block>> set, boolean generateModel, boolean generateCraftingRecipe, boolean generateSmeltingRecipe, boolean generateStonecutterRecipe, @Nullable String recipeGroupPrefix, @Nullable String recipeUnlockedBy) {
+    private DeferredBlockFamily(boolean generateForBase, BlockVariantSet<DeferredBlock<? extends Block>> set, boolean generateModel, boolean generateCraftingRecipe, boolean generateSmeltingRecipe, boolean generateStonecutterRecipe, @Nullable String recipeGroupPrefix, @Nullable String recipeUnlockedBy) {
+        this.generateForBase = generateForBase;
         this.set = set;
         this.generateModel = generateModel;
         this.generateCraftingRecipe = generateCraftingRecipe;
@@ -32,6 +32,10 @@ public final class DeferredBlockFamily {
         this.generateStonecutterRecipe = generateStonecutterRecipe;
         this.recipeGroupPrefix = recipeGroupPrefix;
         this.recipeUnlockedBy = recipeUnlockedBy;
+    }
+
+    public boolean shouldGenerateForBase() {
+        return generateForBase;
     }
 
     public BlockVariantSet<DeferredBlock<? extends Block>> set() {
@@ -93,13 +97,18 @@ public final class DeferredBlockFamily {
         return vanilla;
     }
 
+    public static DeferredBlockFamily.Builder builder(DeferredBlock<? extends Block> baseBlock) {
+        return new Builder(baseBlock, true);
+    }
+
     public static DeferredBlockFamily.Builder existing(DeferredBlock<? extends Block> baseBlock) {
-        return new Builder(baseBlock);
+        return new Builder(baseBlock, false);
     }
 
     public static class Builder {
         private String nameStem;
         private final DeferredBlock<? extends Block> base;
+        private final boolean generateForBase;
         private final List<FamilyPart> parts = new ArrayList<>();
         private boolean generateModel = true;
         private boolean generateCraftingRecipe = true;
@@ -108,9 +117,10 @@ public final class DeferredBlockFamily {
         private @Nullable String recipeGroupPrefix;
         private @Nullable String recipeUnlockedBy;
 
-        private Builder(DeferredBlock<? extends Block> base) {
+        private Builder(DeferredBlock<? extends Block> base, boolean generateForBase) {
             this.nameStem = base.getId().getPath();
             this.base = base;
+            this.generateForBase = generateForBase;
         }
 
         public DeferredBlockFamily.Builder nameStem(String nameStem) {
@@ -158,7 +168,7 @@ public final class DeferredBlockFamily {
             var context = new FamilyPart.Context(nameStem, base, variants, blockRegister, itemRegister);
             parts.forEach(part -> part.register(context));
             var set = new BlockVariantSet<>(base, variants);
-            return new DeferredBlockFamily(set, generateModel, generateCraftingRecipe, generateSmeltingRecipe, generateStonecutterRecipe, recipeGroupPrefix, recipeUnlockedBy);
+            return new DeferredBlockFamily(generateForBase, set, generateModel, generateCraftingRecipe, generateSmeltingRecipe, generateStonecutterRecipe, recipeGroupPrefix, recipeUnlockedBy);
         }
     }
 }

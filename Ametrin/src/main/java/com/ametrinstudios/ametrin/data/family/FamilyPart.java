@@ -80,11 +80,11 @@ public interface FamilyPart {
             return new Simple<>(variant, suffix, factory, properties, itemProperties);
         }
 
-        public Simple<B> properties(UnaryOperator<BlockBehaviour.Properties> properties) {
+        public Simple<B> modifyProperties(UnaryOperator<BlockBehaviour.Properties> properties) {
             return new Simple<>(variant, suffix, factory, (block) -> properties.apply(this.properties.apply(block)), itemProperties);
         }
 
-        public Simple<B> properties(BiFunction<Block, BlockBehaviour.Properties, BlockBehaviour.Properties> properties) {
+        public Simple<B> modifyProperties(BiFunction<Block, BlockBehaviour.Properties, BlockBehaviour.Properties> properties) {
             return new Simple<>(variant, suffix, factory, (block) -> properties.apply(block, this.properties.apply(block)), itemProperties);
         }
 

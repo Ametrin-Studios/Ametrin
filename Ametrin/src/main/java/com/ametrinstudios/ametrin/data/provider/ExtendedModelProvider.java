@@ -1,6 +1,7 @@
 package com.ametrinstudios.ametrin.data.provider;
 
 import com.ametrinstudios.ametrin.Ametrin;
+import com.ametrinstudios.ametrin.data.family.DeferredBlockFamily;
 import com.ametrinstudios.ametrin.world.block.CustomHeadBlock;
 import com.ametrinstudios.ametrin.world.block.CustomWallHeadBlock;
 import com.mojang.math.Quadrant;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import java.util.HashMap;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 public abstract class ExtendedModelProvider extends ModelProvider {
     public static final ModelTemplate WALL_HEAD = new ModelTemplate(Optional.of(Ametrin.locate("block/head/wall")), Optional.empty(), TextureSlot.TEXTURE);
@@ -53,6 +55,30 @@ public abstract class ExtendedModelProvider extends ModelProvider {
     @Override
     protected abstract void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels);
 
+    public void createForEnabledFamilies(BlockModelGenerators blockModels, Stream<DeferredBlockFamily> families) {
+        families.filter(DeferredBlockFamily::shouldGenerateModel).forEach(family -> createForFamily(blockModels, family));
+    }
+
+    public void createForFamily(BlockModelGenerators blockModels, DeferredBlockFamily family) {
+        final var texturedModel = BlockModelGenerators.TEXTURED_MODELS.getOrDefault(family.baseBlock().get(), TexturedModel.CUBE.get(family.baseBlock().get()));
+        createForFamily(blockModels, family, texturedModel);
+    }
+
+    public void createForFamily(BlockModelGenerators blockModels, DeferredBlockFamily family, TexturedModel texturedModel) {
+        if (family.shouldGenerateForBase()) {
+            blockModels.family(family.baseBlock().get(), texturedModel).generateFor(family.toVanilla());
+        } else {
+            blockModels.familyWithExistingFullBlock(family.baseBlock().get(), texturedModel.getMapping()).generateFor(family.toVanilla());
+        }
+    }
+
+    public void createForFamily(BlockModelGenerators blockModels, DeferredBlockFamily family, TextureMapping textureMapping) {
+        if (family.shouldGenerateForBase()) {
+            blockModels.family(family.baseBlock().get(), new TexturedModel(textureMapping, ModelTemplates.CUBE)).generateFor(family.toVanilla());
+        } else {
+            blockModels.familyWithExistingFullBlock(family.baseBlock().get(), textureMapping).generateFor(family.toVanilla());
+        }
+    }
 
     /**
      * create a custom head model<br>
