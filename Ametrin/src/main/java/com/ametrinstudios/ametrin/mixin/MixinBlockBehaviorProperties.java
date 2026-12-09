@@ -6,7 +6,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -26,7 +26,7 @@ import java.util.function.ToIntFunction;
 public abstract class MixinBlockBehaviorProperties implements IMixinBlockBehaviorProperties {
     @Shadow Function<BlockState, MapColor> mapColor;
     @Shadow boolean hasCollision;
-    @Shadow SoundType soundType;
+    @Shadow Optional<ResourceKey<BlockSoundSet>> blockSoundSet;
     @Shadow ToIntFunction<BlockState> lightEmission;
     @Shadow float explosionResistance;
     @Shadow float destroyTime;
@@ -59,11 +59,10 @@ public abstract class MixinBlockBehaviorProperties implements IMixinBlockBehavio
     @Shadow BlockBehaviour.OffsetFunction offsetFunction;
     @Shadow float fallDistanceReduction;
 
-    @SuppressWarnings("deprecation")
+    @Deprecated(forRemoval = true, since = "26.4")
     public BlockBehaviour.Properties copy() {
         BlockBehaviour.Properties properties = BlockBehaviour.Properties.of()
                 .mapColor(mapColor)
-                .sound(soundType)
                 .lightLevel(lightEmission)
                 .strength(destroyTime, explosionResistance)
                 .friction(friction)
@@ -80,6 +79,7 @@ public abstract class MixinBlockBehaviorProperties implements IMixinBlockBehavio
                 .postProcess(postProcess)
                 .emissiveRendering(emissiveRendering);
 
+        blockSoundSet.ifPresent(properties::sound);
         if(!hasCollision) { properties.noCollision(); }
         if(requiresCorrectToolForDrops) { properties.requiresCorrectToolForDrops(); }
         if(isRandomlyTicking) { properties.randomTicks(); }

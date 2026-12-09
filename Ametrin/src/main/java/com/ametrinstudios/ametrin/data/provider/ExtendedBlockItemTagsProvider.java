@@ -1,5 +1,9 @@
 package com.ametrinstudios.ametrin.data.provider;
 
+import com.ametrinstudios.ametrin.data.DataProviderExtensions;
+import com.ametrinstudios.ametrin.data.family.DeferredBlockFamily;
+import com.ametrinstudios.ametrin.data.family.TagMaterial;
+import com.ametrinstudios.ametrin.registry.AmetrinTags;
 import net.minecraft.data.BlockFamily;
 import net.minecraft.data.tags.BlockItemTagsProvider;
 import net.minecraft.references.BlockItemId;
@@ -19,9 +23,9 @@ import java.util.stream.Stream;
 import static com.ametrinstudios.ametrin.data.DataProviderExtensions.*;
 
 public abstract class ExtendedBlockItemTagsProvider extends BlockItemTagsProvider {
-    @Deprecated
+    @Deprecated(forRemoval = true, since = "26.4")
     public ArrayList<ResourceKey<Block>> excludedBlocks = new ArrayList<>();
-    @Deprecated
+    @Deprecated(forRemoval = true, since = "26.4")
     public ArrayList<BlockItemTagProviderRule> blockItemTagProviderRules = new ArrayList<>();
 
     protected ExtendedBlockItemTagsProvider(Function<BlockItemTagId, CombinedAppender> tagSupplier) {
@@ -31,10 +35,12 @@ public abstract class ExtendedBlockItemTagsProvider extends BlockItemTagsProvide
     @Override
     protected abstract void run();
 
+    @Deprecated(forRemoval = true, since = "26.4")
     protected void runRules(DeferredRegister.Blocks blockRegistry) {
         runRules(blockRegistry.getEntries().stream());
     }
 
+    @Deprecated(forRemoval = true, since = "26.4")
     protected void runRules(Stream<DeferredHolder<Block, ? extends Block>> blocks) {
         blocks.forEach(holder -> {
             final var key = holder.key();
@@ -74,42 +80,76 @@ public abstract class ExtendedBlockItemTagsProvider extends BlockItemTagsProvide
         ColorCollection.zipApply(Tags.BlockItems.DYED_COLORS, items, (colorTag, item) -> tag(colorTag).add(item));
     }
 
-    public void tagBlockFamily(BlockFamily family) {
-        family.getVariants().forEach((variant, block) -> {
-            tagVariant(variant, getBlockItemId(block));
+    public void tagBlockFamilyColorCollection(ColorCollection<DeferredBlockFamily> families) {
+        ColorCollection.zipApply(Tags.BlockItems.DYED_COLORS, families, (dye, family) -> {
+            var builder = tag(dye);
+            if (family.shouldGenerateForBase()) {
+                builder.add(DataProviderExtensions.getBlockItemId(family.baseBlock()));
+            }
+            builder.addAll(family.set().variants().values().stream().map(DataProviderExtensions::getBlockItemId));
+
+            tagBlockFamily(family);
         });
     }
 
-    public void tagBlockFamilyIgnoring(BlockFamily family, Set<BlockFamily.Variant> ignored) {
+    public void tagBlockFamily(DeferredBlockFamily family) {
+//        if(family.shouldGenerateForBase()){
+//
+//        }
+
+        family.set().variants().forEach((variant, block) -> {
+            tagVariant(variant, getBlockItemId(block), family.getPreferredTagMaterial());
+        });
+    }
+
+    public void tagBlockFamily(BlockFamily family, TagMaterial preferredTagMaterial) {
+        family.getVariants().forEach((variant, block) -> {
+            tagVariant(variant, getBlockItemId(block), preferredTagMaterial);
+        });
+    }
+
+    public void tagBlockFamilyIgnoring(BlockFamily family, TagMaterial preferredTagMaterial, Set<BlockFamily.Variant> ignored) {
         family.getVariants().forEach((variant, block) -> {
             if (ignored.contains(variant)) return;
-            tagVariant(variant, getBlockItemId(block));
+            tagVariant(variant, getBlockItemId(block), preferredTagMaterial);
         });
     }
 
+    /// pass an explicit [TagMaterial]
+    @Deprecated(forRemoval = true, since = "26.4")
     public void tagVariant(BlockFamily.Variant variant, BlockItemId id) {
-        var isWooden = isWooden(id.block().identifier().getPath());
+        final var name = id.block().identifier().getPath();
+        var isWooden = isWood(name) || isLog(name) || name.contains("plank");
+        tagVariant(variant, id, isWooden ? TagMaterial.WOODEN : TagMaterial.GENERIC);
+    }
+
+    public void tagVariant(BlockFamily.Variant variant, BlockItemId id, TagMaterial preferredTagMaterial) {
+        var isWooden = preferredTagMaterial == TagMaterial.WOODEN;
         var tag = switch (variant) {
             case STAIRS -> isWooden ? BlockItemTags.WOODEN_STAIRS : BlockItemTags.STAIRS;
             case SLAB -> isWooden ? BlockItemTags.WOODEN_SLABS : BlockItemTags.SLABS;
-            case WALL -> BlockItemTags.WALLS;
+            case WALL -> isWooden ? AmetrinTags.BlockItems.WOODEN_WALLS : BlockItemTags.WALLS;
             case FENCE, CUSTOM_FENCE -> {
                 if (isWooden) {
                     yield BlockItemTags.WOODEN_FENCES;
                 } else {
-                    tag(BlockItemTags.FENCES).add(id); // c:fences does not include this
+//                    tag(BlockItemTags.FENCES).add(id); // c:fences did not include this?
                     yield Tags.BlockItems.FENCES;
                 }
             }
             case FENCE_GATE, CUSTOM_FENCE_GATE -> {
                 if (isWooden) {
-                    tag(BlockItemTags.FENCE_GATES).add(id);
+//                    tag(BlockItemTags.FENCE_GATES).add(id);
                     yield Tags.BlockItems.FENCE_GATES_WOODEN;
                 } else {
                     yield Tags.BlockItems.FENCE_GATES;
                 }
             }
-            case BUTTON -> isWooden ? BlockItemTags.WOODEN_BUTTONS : BlockItemTags.BUTTONS;
+            case BUTTON -> switch (preferredTagMaterial) {
+                case STONE -> BlockItemTags.STONE_BUTTONS;
+                case WOODEN -> BlockItemTags.WOODEN_BUTTONS;
+                default -> BlockItemTags.BUTTONS;
+            };
             case PRESSURE_PLATE -> isWooden ? BlockItemTags.WOODEN_PRESSURE_PLATES : null;
             case CARPET -> BlockItemTags.WOOL_CARPETS;
             case DOOR -> isWooden ? BlockItemTags.WOODEN_DOORS : BlockItemTags.DOORS;

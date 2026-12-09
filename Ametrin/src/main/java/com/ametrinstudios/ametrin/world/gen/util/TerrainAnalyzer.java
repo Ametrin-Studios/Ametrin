@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 
 import java.util.function.Predicate;
 
-@Deprecated // Ametrin Structures
+@Deprecated(forRemoval = true, since = "26.4") // Ametrin Structures
 public final class TerrainAnalyzer {
 
     /**
@@ -24,7 +24,7 @@ public final class TerrainAnalyzer {
      */
     public static Pair<Float, Boolean> isFlatEnough(BlockPos pos, Vec3i size, int padding, int threshold, Context context) {
         if (context.generator() instanceof FlatLevelSource) {
-            return Pair.of((float) context.generator().getBaseHeight(pos.getX(), pos.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState()), true);
+            return Pair.of((float) context.generator().getFirstFreeHeight(pos.getX(), pos.getZ(), Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState()), true);
         }
 
         int x1 = pos.getX() + padding;
@@ -34,10 +34,10 @@ public final class TerrainAnalyzer {
         int z2 = pos.getZ() + size.getZ() - padding;
 
 
-        int height1 = context.generator().getBaseHeight(x1, z1, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int height2 = context.generator().getBaseHeight(x2, z1, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int height3 = context.generator().getBaseHeight(x2, z2, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-        int height4 = context.generator().getBaseHeight(x1, z2, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+        int height1 = context.generator().getFirstFreeHeight(x1, z1, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+        int height2 = context.generator().getFirstFreeHeight(x2, z1, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+        int height3 = context.generator().getFirstFreeHeight(x2, z2, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+        int height4 = context.generator().getFirstFreeHeight(x1, z2, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
 
         float averageHeight = (height1 + height2 + height3 + height4) / 4f;
         float averageHeightDifference = (Math.abs(averageHeight - height1) + Math.abs(averageHeight - height2) + Math.abs(averageHeight - height3) + Math.abs(averageHeight - height4)) / 4f;
@@ -53,7 +53,7 @@ public final class TerrainAnalyzer {
     }
 
     public static boolean isGroundLevelAbove(int x, int z, int height, Context context) {
-        return context.generator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState()) > height;
+        return context.generator().getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState()) > height;
     }
 
     public static boolean isGroundLevelBelow(BlockPos pos, int height, Context context) {
@@ -61,11 +61,11 @@ public final class TerrainAnalyzer {
     }
 
     public static boolean isGroundLevelBelow(int x, int z, int height, Context context) {
-        return context.generator().getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState()) < height;
+        return context.generator().getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState()) < height;
     }
 
     public static boolean areNearbyBiomesValid(BlockPos pos, int radius, Predicate<Holder<Biome>> biomePredicate, Structure.GenerationContext context) {
-        for (Holder<Biome> biome : context.biomeResolver().getBiomesWithin(pos.getX(), context.chunkGenerator().getSeaLevel(), pos.getZ(), radius)) {
+        for (Holder<Biome> biome : context.noiseBiomeResolver().getBiomesWithin(pos.getX(), context.chunkGenerator().getSeaLevel(), pos.getZ(), radius)) {
             if (!biomePredicate.test(biome)) {
                 return false;
             }

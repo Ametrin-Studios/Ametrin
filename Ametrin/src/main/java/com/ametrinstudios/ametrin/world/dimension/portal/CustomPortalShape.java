@@ -190,7 +190,7 @@ public final class CustomPortalShape {
         double d2;
         if (d0 > 0.0) {
             double d3 = (double) blockpos.get(axis) + (double) entityDimensions.width() / 2.0;
-            d2 = Mth.clamp(Mth.inverseLerp(pos.get(axis) - d3, 0.0, d0), 0.0, SAFE_TRAVEL_MAX_VERTICAL_DELTA);
+            d2 = Math.clamp(Mth.inverseLerp(pos.get(axis) - d3, 0.0, d0), 0.0, SAFE_TRAVEL_MAX_VERTICAL_DELTA);
         } else {
             d2 = 0.5;
         }
@@ -198,7 +198,7 @@ public final class CustomPortalShape {
         double d5;
         if (d1 > 0.0) {
             Direction.Axis direction$axis = Direction.Axis.Y;
-            d5 = Mth.clamp(Mth.inverseLerp(pos.get(direction$axis) - (double) blockpos.get(direction$axis), 0.0, d1), 0.0, SAFE_TRAVEL_MAX_VERTICAL_DELTA);
+            d5 = Math.clamp(Mth.inverseLerp(pos.get(direction$axis) - (double) blockpos.get(direction$axis), 0.0, d1), 0.0, SAFE_TRAVEL_MAX_VERTICAL_DELTA);
         } else {
             d5 = 0.0;
         }

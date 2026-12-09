@@ -10,7 +10,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.EmptyLootItem;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.TagEntry;
@@ -33,12 +32,12 @@ public final class LootTableProviderHelper {
         return applySetCount(item(item), amount);
     }
 
-    @Deprecated
+    @Deprecated(forRemoval = true, since = "26.4")
     public static UniformContainerBase.Builder<?> item(ItemLike item, int weight, Holder<ContextIntProvider> amount) {
         return item(item, amount).setWeight(weight);
     }
 
-    @Deprecated
+    @Deprecated(forRemoval = true, since = "26.4")
     public static UniformContainerBase.Builder<?> tag(HolderSet<Item> tagKey, int weight, Holder<ContextIntProvider> amount) {
         return tag(tagKey, amount).setWeight(weight);
     }
@@ -84,18 +83,13 @@ public final class LootTableProviderHelper {
         return number(1);
     }
 
-    @Deprecated // use the one in ContextIntProviders directly
+    @Deprecated(forRemoval = true, since = "26.4") // use the one in ContextIntProviders directly
     public static Holder<ContextIntProvider> number(int amount) {
         return ContextIntProviders.exactly(amount);
     }
 
-    @Deprecated // use the one in ContextIntProviders directly
+    @Deprecated(forRemoval = true, since = "26.4") // use the one in ContextIntProviders directly
     public static Holder<ContextIntProvider> number(int min, int max) {
         return ContextIntProviders.between(min, max);
-    }
-
-    @Deprecated
-    public static LootPool.Builder pool(Holder<ContextIntProvider> rolls) {
-        return LootPool.lootPool().setRolls(rolls);
     }
 }

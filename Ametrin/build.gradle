@@ -36,6 +36,20 @@ neoForge {
     interfaceInjectionData {
         publish file("interfaces.json")
     }
+
+    runs {
+        data {
+            serverData()
+            clientData()
+            programArguments.addAll '--mod', project.mod_id, '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)

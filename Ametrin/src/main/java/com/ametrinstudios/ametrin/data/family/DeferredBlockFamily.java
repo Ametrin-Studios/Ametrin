@@ -9,7 +9,9 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.jspecify.annotations.Nullable;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 public final class DeferredBlockFamily {
     private final boolean generateForBase;
@@ -20,10 +22,11 @@ public final class DeferredBlockFamily {
     private final boolean generateStonecutterRecipe;
     private final @Nullable String recipeGroupPrefix;
     private final @Nullable String recipeUnlockedBy;
+    private final TagMaterial preferredTagMaterial;
     private @Nullable BlockFamily vanilla;
 
 
-    private DeferredBlockFamily(boolean generateForBase, BlockVariantSet<DeferredBlock<? extends Block>> set, boolean generateModel, boolean generateCraftingRecipe, boolean generateSmeltingRecipe, boolean generateStonecutterRecipe, @Nullable String recipeGroupPrefix, @Nullable String recipeUnlockedBy) {
+    private DeferredBlockFamily(boolean generateForBase, BlockVariantSet<DeferredBlock<? extends Block>> set, boolean generateModel, boolean generateCraftingRecipe, boolean generateSmeltingRecipe, boolean generateStonecutterRecipe, @Nullable String recipeGroupPrefix, @Nullable String recipeUnlockedBy, TagMaterial preferredTagMaterial) {
         this.generateForBase = generateForBase;
         this.set = set;
         this.generateModel = generateModel;
@@ -32,6 +35,7 @@ public final class DeferredBlockFamily {
         this.generateStonecutterRecipe = generateStonecutterRecipe;
         this.recipeGroupPrefix = recipeGroupPrefix;
         this.recipeUnlockedBy = recipeUnlockedBy;
+        this.preferredTagMaterial = preferredTagMaterial;
     }
 
     public boolean shouldGenerateForBase() {
@@ -78,6 +82,10 @@ public final class DeferredBlockFamily {
         return StringUtil.isBlank(recipeUnlockedBy) ? Optional.empty() : Optional.of(recipeUnlockedBy);
     }
 
+    public TagMaterial getPreferredTagMaterial() {
+        return preferredTagMaterial;
+    }
+
     public BlockFamily toVanilla() {
         if (vanilla == null) {
             var family = BlockFamilyAccessor.ametrin$create(baseBlock().get());
@@ -116,6 +124,8 @@ public final class DeferredBlockFamily {
         private boolean generateStonecutterRecipe = false;
         private @Nullable String recipeGroupPrefix;
         private @Nullable String recipeUnlockedBy;
+        private TagMaterial preferredTagMaterial = TagMaterial.GENERIC;
+
 
         private Builder(DeferredBlock<? extends Block> base, boolean generateForBase) {
             this.nameStem = base.getId().getPath();
@@ -163,12 +173,16 @@ public final class DeferredBlockFamily {
             return this;
         }
 
+        public void preferredTagMaterial(TagMaterial preferredTagMaterial) {
+            this.preferredTagMaterial = preferredTagMaterial;
+        }
+
         public DeferredBlockFamily build(DeferredRegister.Blocks blockRegister, DeferredRegister.Items itemRegister) {
             var variants = Maps.<BlockFamily.Variant, DeferredBlock<? extends Block>>newEnumMap(BlockFamily.Variant.class);
             var context = new FamilyPart.Context(nameStem, base, variants, blockRegister, itemRegister);
             parts.forEach(part -> part.register(context));
             var set = new BlockVariantSet<>(base, variants);
-            return new DeferredBlockFamily(generateForBase, set, generateModel, generateCraftingRecipe, generateSmeltingRecipe, generateStonecutterRecipe, recipeGroupPrefix, recipeUnlockedBy);
+            return new DeferredBlockFamily(generateForBase, set, generateModel, generateCraftingRecipe, generateSmeltingRecipe, generateStonecutterRecipe, recipeGroupPrefix, recipeUnlockedBy, preferredTagMaterial);
         }
     }
 }

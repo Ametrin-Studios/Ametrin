@@ -15,6 +15,6 @@ public final class ChunkPosHelper {
 
     public static BlockPos chunkPosToBlockPosFromHeightMap(ChunkPos chunkPos, Heightmap.Types heightmapType, ChunkGenerator chunkGenerator, LevelHeightAccessor heightAccessor, RandomState randomState) {
         var pos = chunkPos.getWorldPosition();
-        return pos.atY(chunkGenerator.getBaseHeight(pos.getX(), pos.getZ(), heightmapType, heightAccessor, randomState));
+        return pos.atY(chunkGenerator.getFirstFreeHeight(pos.getX(), pos.getZ(), heightmapType, heightAccessor, randomState));
     }
 }

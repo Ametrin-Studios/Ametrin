@@ -1,6 +1,6 @@
 package com.ametrinstudios.ametrin.fluid;
 
-import net.neoforged.neoforge.fluids.FluidType;
+//import net.neoforged.neoforge.fluids.FluidType;
 
 import java.awt.*;
 

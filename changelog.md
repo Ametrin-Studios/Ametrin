@@ -1,3 +1,11 @@
+## 1.3.0
+- new APIs for handling block families (`BlockVariantSet`, `DeferredBlockFamily`, `BlockFamilyContainer`, `FamilyPart`)
+- (26.4+) new APIs for tagging (`TagMaterial`)
+  - a preferred tag material can be set on `DeferredBlockFamily`
+- (26.4+) define `c:walls/wooden` tag
+- (26.4+) removed `DataProviderExtensions.isWooden` and the related plank indicator system
+- (26.4+) removed `VanillaCompat.Flammable` (use `NeoForgeDataMaps.Flammable`)
+
 ## 1.2.3
 - (26.3+) deprecate `VanillaCompat.Flammable` in favor of `NeoForgeDataMaps.FLAMMABLE`
 - (26.3+) deprecate `DataProviderExtensions.getColorBlockItemTag` and `getColorBlockTag`

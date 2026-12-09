@@ -2,7 +2,13 @@ package com.ametrinstudios.ametrin.world.block.helper;
 
 import com.ametrinstudios.ametrin.world.block.PortalBlock;
 import com.ametrinstudios.ametrin.world.dimension.portal.PortalData;
-import net.minecraft.world.level.block.*;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -22,11 +28,11 @@ public final class BlockRegisterHelper {
     public static final int WOOD_BUTTON_TICKS_PRESSED = 30;
 
     public static Function<BlockBehaviour.Properties, PortalBlock> portalBlock(PortalData data, int lightLevel) {
-        return portalBlock(data, SoundType.GLASS, lightLevel);
+        return portalBlock(data, BlockSoundSets.GLASS, lightLevel);
     }
 
-    public static Function<BlockBehaviour.Properties, PortalBlock> portalBlock(PortalData data, SoundType soundType, int lightLevel) {
-        return properties -> new PortalBlock(data, properties.strength(-1).noCollision().lightLevel((state) -> lightLevel).noLootTable().randomTicks().sound(soundType));
+    public static Function<BlockBehaviour.Properties, PortalBlock> portalBlock(PortalData data, ResourceKey<BlockSoundSet> blockSoundSet, int lightLevel) {
+        return properties -> new PortalBlock(data, properties.strength(-1).noCollision().lightLevel((state) -> lightLevel).noLootTable().randomTicks().sound(blockSoundSet));
     }
 
     public static Function<BlockBehaviour.Properties, StairBlock> stair(Supplier<BlockState> parent) {
@@ -95,7 +101,7 @@ public final class BlockRegisterHelper {
         return (state) -> state.getValue(BlockStateProperties.LIT) ? lightLevel.applyAsInt(state) : 0;
     }
 
-    @Deprecated
+    @Deprecated(forRemoval = true, since = "26.4")
     public static ToIntFunction<BlockState> emission(int lightLevel) {
         return (state) -> lightLevel;
     }

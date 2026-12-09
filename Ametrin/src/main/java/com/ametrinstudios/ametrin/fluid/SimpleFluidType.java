@@ -1,6 +1,6 @@
 package com.ametrinstudios.ametrin.fluid;
 
-import net.neoforged.neoforge.fluids.FluidType;
+//import net.neoforged.neoforge.fluids.FluidType;
 
 /**
  * Basic implementation of {@link FluidType} that defaults to water texture.

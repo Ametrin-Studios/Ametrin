@@ -1,6 +1,6 @@
 package com.ametrinstudios.ametrin.util;
 
-public class CustomModelArmor extends Armor {
+//public class CustomModelArmor extends Armor {
 //    protected final HumanoidModel<? extends LivingEntity> armorModel, legModel;
 //
 //    public CustomModelArmor(@Nullable HumanoidModel<? extends LivingEntity> armor, @Nullable HumanoidModel<? extends LivingEntity> legs, ArmorMaterial material, String textureLayer1, String textureLayer2){
@@ -21,4 +21,4 @@ public class CustomModelArmor extends Armor {
 //    public HumanoidModel<? extends LivingEntity> getModel(EquipmentSlot slot){
 //        return slot == EquipmentSlot.LEGS ? legModel : armorModel;
 //    }
-}
+//}

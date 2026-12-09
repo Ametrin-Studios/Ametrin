@@ -18,9 +18,9 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 public record WoodTypeCollection<T>(Map<WoodType, T> map) {
-    public static final List<WoodType> VANILLA_TYPES = WoodType.values().toList();
     public static final List<WoodType> VANILLA_OVERWORLD_TYPES = List.of(WoodType.OAK, WoodType.SPRUCE, WoodType.BIRCH, WoodType.JUNGLE, WoodType.ACACIA, WoodType.DARK_OAK, WoodType.MANGROVE, WoodType.CHERRY, WoodType.PALE_OAK, WoodType.POPLAR);
     public static final List<WoodType> VANILLA_NETHER_TYPES = List.of(WoodType.CRIMSON, WoodType.WARPED);
+    public static final List<WoodType> VANILLA_TYPES = Stream.concat(VANILLA_OVERWORLD_TYPES.stream(), VANILLA_NETHER_TYPES.stream()).toList();
 
     public static final WoodTypeCollection<Block> VANILLA_OVERWORLD_SAPLINGS = new WoodTypeCollection<>(ImmutableMap.of(
             WoodType.OAK, Blocks.OAK_SAPLING,

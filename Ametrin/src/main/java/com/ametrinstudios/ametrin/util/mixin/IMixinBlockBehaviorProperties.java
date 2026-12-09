@@ -10,6 +10,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import java.util.Optional;
 
 public interface IMixinBlockBehaviorProperties {
+    @Deprecated(forRemoval = true, since = "26.4")
     default BlockBehaviour.Properties copy() {
         throw new AssertionError("Implemented via Mixin");
     }

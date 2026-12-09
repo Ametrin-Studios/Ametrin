@@ -1,5 +1,6 @@
 package com.ametrinstudios.ametrin.data.provider;
 
+import com.ametrinstudios.ametrin.data.family.DeferredBlockFamily;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.logging.LogUtils;
 import net.minecraft.advancements.Advancement;
@@ -539,6 +540,9 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
 
     }
 
+    protected void generateRecipes(DeferredBlockFamily family, FeatureFlagSet flagSet) {
+        generateRecipes(family.toVanilla(), flagSet);
+    }
     protected void generateRecipes(BlockFamily family, FeatureFlagSet flagSet) {
         family.getVariants().forEach((variant, result) -> {
             if (result.requiredFeatures().isSubsetOf(flagSet)) {
