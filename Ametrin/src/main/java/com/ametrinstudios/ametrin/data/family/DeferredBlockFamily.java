@@ -87,22 +87,27 @@ public final class DeferredBlockFamily {
     }
 
     public BlockFamily toVanilla() {
-        if (vanilla == null) {
-            var family = BlockFamilyAccessor.ametrin$create(baseBlock().get());
-            var accessor = (BlockFamilyAccessor) family;
+        var result = vanilla;            // one volatile read on the fast path
+        if (result == null) {
+            synchronized (this) {
+                result = vanilla;        // re-check: another thread may have built it
+                if (result == null) {
+                    var family = BlockFamilyAccessor.ametrin$create(baseBlock().get());
+                    var accessor = (BlockFamilyAccessor) family;
 
-            set.variants().forEach((variant, block) -> accessor.ametrin$getVariants().put(variant, block.get()));
-            accessor.ametrin$setGenerateModel(generateModel);
-            accessor.ametrin$setGenerateCraftingRecipe(generateCraftingRecipe);
-            accessor.ametrin$setGenerateSmeltingRecipe(generateSmeltingRecipe);
-            accessor.ametrin$setGenerateStonecutterRecipe(generateStonecutterRecipe);
-            accessor.ametrin$setRecipeGroupPrefix(recipeGroupPrefix);
-            accessor.ametrin$setRecipeUnlockedBy(recipeUnlockedBy);
+                    set.variants().forEach((variant, block) -> accessor.ametrin$getVariants().put(variant, block.get()));
+                    accessor.ametrin$setGenerateModel(generateModel);
+                    accessor.ametrin$setGenerateCraftingRecipe(generateCraftingRecipe);
+                    accessor.ametrin$setGenerateSmeltingRecipe(generateSmeltingRecipe);
+                    accessor.ametrin$setGenerateStonecutterRecipe(generateStonecutterRecipe);
+                    accessor.ametrin$setRecipeGroupPrefix(recipeGroupPrefix);
+                    accessor.ametrin$setRecipeUnlockedBy(recipeUnlockedBy);
 
-            vanilla = family;
+                    vanilla = result = family;   // publish only after it's fully set up
+                }
+            }
         }
-
-        return vanilla;
+        return result;
     }
 
     public static DeferredBlockFamily.Builder builder(DeferredBlock<? extends Block> baseBlock) {

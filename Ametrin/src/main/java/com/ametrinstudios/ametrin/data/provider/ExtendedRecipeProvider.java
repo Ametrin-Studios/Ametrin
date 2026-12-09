@@ -540,12 +540,9 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
 
     }
 
-    protected void generateRecipes(DeferredBlockFamily family, FeatureFlagSet flagSet) {
-        generateRecipes(family.toVanilla(), flagSet);
-    }
-    protected void generateRecipes(BlockFamily family, FeatureFlagSet flagSet) {
+    protected void generateRecipes(BlockFamily family, FeatureFlagSet flagSet, Set<BlockFamily.Variant> ignored) {
         family.getVariants().forEach((variant, result) -> {
-            if (result.requiredFeatures().isSubsetOf(flagSet)) {
+            if (result.requiredFeatures().isSubsetOf(flagSet) && !ignored.contains(variant)) {
                 if (family.shouldGenerateCraftingRecipe()) {
                     this.generateCraftingRecipe(family, variant, result, this.getBaseBlockForCrafting(family, variant));
                 }
@@ -769,6 +766,9 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
         return Identifier.fromNamespaceAndPath(modId, key);
     }
 
+    protected FamilyBuilder family(DeferredBlockFamily family) {
+        return new FamilyBuilder(family.toVanilla(), DEFAULT_FEATURE_FLAG_SET);
+    }
     protected FamilyBuilder family(BlockFamily family) {
         return new FamilyBuilder(family, DEFAULT_FEATURE_FLAG_SET);
     }
@@ -787,7 +787,12 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
         }
 
         public FamilyBuilder generate() {
-            generateRecipes(family, featureFlags);
+            generateRecipes(family, featureFlags, Set.of());
+            return this;
+        }
+
+        public FamilyBuilder generateIgnoring(Set<BlockFamily.Variant> ignored) {
+            generateRecipes(family, featureFlags, ignored);
             return this;
         }
 
