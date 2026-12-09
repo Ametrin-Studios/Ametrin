@@ -20,19 +20,21 @@ public final class DeferredBlockFamily {
     private final boolean generateCraftingRecipe;
     private final boolean generateSmeltingRecipe;
     private final boolean generateStonecutterRecipe;
+    private final boolean generateTags;
     private final @Nullable String recipeGroupPrefix;
     private final @Nullable String recipeUnlockedBy;
     private final TagMaterial preferredTagMaterial;
     private @Nullable BlockFamily vanilla;
 
 
-    private DeferredBlockFamily(boolean generateForBase, BlockVariantSet<DeferredBlock<? extends Block>> set, boolean generateModel, boolean generateCraftingRecipe, boolean generateSmeltingRecipe, boolean generateStonecutterRecipe, @Nullable String recipeGroupPrefix, @Nullable String recipeUnlockedBy, TagMaterial preferredTagMaterial) {
+    private DeferredBlockFamily(boolean generateForBase, BlockVariantSet<DeferredBlock<? extends Block>> set, boolean generateModel, boolean generateCraftingRecipe, boolean generateSmeltingRecipe, boolean generateStonecutterRecipe, boolean generateTags, @Nullable String recipeGroupPrefix, @Nullable String recipeUnlockedBy, TagMaterial preferredTagMaterial) {
         this.generateForBase = generateForBase;
         this.set = set;
         this.generateModel = generateModel;
         this.generateCraftingRecipe = generateCraftingRecipe;
         this.generateSmeltingRecipe = generateSmeltingRecipe;
         this.generateStonecutterRecipe = generateStonecutterRecipe;
+        this.generateTags = generateTags;
         this.recipeGroupPrefix = recipeGroupPrefix;
         this.recipeUnlockedBy = recipeUnlockedBy;
         this.preferredTagMaterial = preferredTagMaterial;
@@ -72,6 +74,9 @@ public final class DeferredBlockFamily {
 
     public boolean shouldGenerateStonecutterRecipe() {
         return generateStonecutterRecipe;
+    }
+    public boolean shouldGenerateTags() {
+        return generateTags;
     }
 
     public Optional<String> getRecipeGroupPrefix() {
@@ -127,6 +132,7 @@ public final class DeferredBlockFamily {
         private boolean generateCraftingRecipe = true;
         private boolean generateSmeltingRecipe = true;
         private boolean generateStonecutterRecipe = false;
+        private boolean generateTags = true;
         private @Nullable String recipeGroupPrefix;
         private @Nullable String recipeUnlockedBy;
         private TagMaterial preferredTagMaterial = TagMaterial.GENERIC;
@@ -168,6 +174,11 @@ public final class DeferredBlockFamily {
             return this;
         }
 
+        public DeferredBlockFamily.Builder dontGenerateTags() {
+            this.generateTags = false;
+            return this;
+        }
+
         public DeferredBlockFamily.Builder recipeGroupPrefix(String recipeGroupPrefix) {
             this.recipeGroupPrefix = recipeGroupPrefix;
             return this;
@@ -188,7 +199,7 @@ public final class DeferredBlockFamily {
             var context = new FamilyPart.Context(nameStem, base, variants, blockRegister, itemRegister);
             parts.forEach(part -> part.register(context));
             var set = new BlockVariantSet<>(base, variants);
-            return new DeferredBlockFamily(generateForBase, set, generateModel, generateCraftingRecipe, generateSmeltingRecipe, generateStonecutterRecipe, recipeGroupPrefix, recipeUnlockedBy, preferredTagMaterial);
+            return new DeferredBlockFamily(generateForBase, set, generateModel, generateCraftingRecipe, generateSmeltingRecipe, generateStonecutterRecipe, generateTags, recipeGroupPrefix, recipeUnlockedBy, preferredTagMaterial);
         }
     }
 }

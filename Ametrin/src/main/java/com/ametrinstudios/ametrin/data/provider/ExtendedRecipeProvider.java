@@ -543,16 +543,14 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
     protected void generateRecipes(BlockFamily family, FeatureFlagSet flagSet, Set<BlockFamily.Variant> ignored) {
         family.getVariants().forEach((variant, result) -> {
             if (result.requiredFeatures().isSubsetOf(flagSet) && !ignored.contains(variant)) {
-                if (family.shouldGenerateCraftingRecipe()) {
-                    this.generateCraftingRecipe(family, variant, result, this.getBaseBlockForCrafting(family, variant));
-                }
+                this.generateCraftingRecipe(family, variant, result, this.getBaseBlockForCrafting(family, variant));
 
                 if (family.shouldGenerateSmeltingRecipe()) {
                     this.generateSmeltingRecipe(variant, result, this.getBaseBlockForCrafting(family, variant));
                 }
 
                 if (family.shouldGenerateStonecutterRecipe()) {
-                    this.generateStonecutterRecipe(family, variant, family.getBaseBlock());
+                    this.generateStonecutterRecipe(family, variant, this.getBaseBlockForCrafting(family, variant));
                 }
             }
         });
@@ -673,6 +671,10 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
         SimpleCookingRecipeBuilder.smoking(tag(ingredient), RecipeCategory.FOOD, result, xp, time).unlockedBy(getHasName(ingredient), has(ingredient)).save(output, smokingRecipeID(result, ingredient));
     }
 
+    public void generateForEnabledFamilies(Stream<DeferredBlockFamily> families) {
+        families.filter(DeferredBlockFamily::shouldGenerateCraftingRecipe).forEach(family -> family(family).generate());
+    }
+
     protected ResourceKey<Recipe<?>> recipeID(ItemLike result, ItemLike ingredient) {
         return prefixedRecipeID(result, ingredient, "");
     }
@@ -769,6 +771,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
     protected FamilyBuilder family(DeferredBlockFamily family) {
         return new FamilyBuilder(family.toVanilla(), DEFAULT_FEATURE_FLAG_SET);
     }
+
     protected FamilyBuilder family(BlockFamily family) {
         return new FamilyBuilder(family, DEFAULT_FEATURE_FLAG_SET);
     }

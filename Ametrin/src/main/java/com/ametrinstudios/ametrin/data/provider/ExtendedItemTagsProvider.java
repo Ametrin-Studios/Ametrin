@@ -25,7 +25,6 @@ public abstract class ExtendedItemTagsProvider extends ItemTagsProvider {
     }
 
     {
-
         registerRule((item, name) -> {
             if (item.get() instanceof BoatItem boat) {
                 if (name.contains("chest")) {
@@ -33,12 +32,6 @@ public abstract class ExtendedItemTagsProvider extends ItemTagsProvider {
                 } else {
                     tag(ItemTags.BOATS).add(item.key());
                 }
-            }
-        });
-
-        registerRule((item, name) -> {
-            if (name.endsWith("_sign")) {
-                tag(ItemTags.SIGNS).add(item.key());
             }
         });
     }
