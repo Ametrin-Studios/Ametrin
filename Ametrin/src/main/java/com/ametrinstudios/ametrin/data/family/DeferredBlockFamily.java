@@ -173,8 +173,9 @@ public final class DeferredBlockFamily {
             return this;
         }
 
-        public void preferredTagMaterial(TagMaterial preferredTagMaterial) {
+        public DeferredBlockFamily.Builder preferredTagMaterial(TagMaterial preferredTagMaterial) {
             this.preferredTagMaterial = preferredTagMaterial;
+            return this;
         }
 
         public DeferredBlockFamily build(DeferredRegister.Blocks blockRegister, DeferredRegister.Items itemRegister) {

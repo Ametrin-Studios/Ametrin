@@ -35,12 +35,12 @@ public abstract class ExtendedBlockItemTagsProvider extends BlockItemTagsProvide
     @Override
     protected abstract void run();
 
-    @Deprecated(forRemoval = true, since = "26.4")
+    @Deprecated(forRemoval = false, since = "26.4")
     protected void runRules(DeferredRegister.Blocks blockRegistry) {
         runRules(blockRegistry.getEntries().stream());
     }
 
-    @Deprecated(forRemoval = true, since = "26.4")
+    @Deprecated(forRemoval = false, since = "26.4")
     protected void runRules(Stream<DeferredHolder<Block, ? extends Block>> blocks) {
         blocks.forEach(holder -> {
             final var key = holder.key();

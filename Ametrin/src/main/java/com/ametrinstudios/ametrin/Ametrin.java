@@ -2,6 +2,7 @@ package com.ametrinstudios.ametrin;
 
 import com.ametrinstudios.ametrin.data.provider.AmBlockTagsProvider;
 import com.ametrinstudios.ametrin.data.provider.AmItemTagsProvider;
+import com.ametrinstudios.ametrin.data.provider.AmLanguageProvider;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -14,12 +15,13 @@ public final class Ametrin {
     public static final String MOD_ID = "ametrin";
 
     public Ametrin(IEventBus modBus) {
-        modBus.addListener(Ametrin::gatherServerData);
+        modBus.addListener(Ametrin::gatherData);
     }
 
-    public static void gatherServerData(GatherDataEvent.Client event) {
+    public static void gatherData(GatherDataEvent.Client event) {
         event.createProvider(AmBlockTagsProvider::new);
         event.createProvider(AmItemTagsProvider::new);
+        event.createProvider(AmLanguageProvider::new);
     }
 
     @ApiStatus.Internal

@@ -2,20 +2,27 @@ package com.ametrinstudios.ametrin.data.provider;
 
 import net.minecraft.data.BlockFamily;
 import net.minecraft.data.PackOutput;
+import net.minecraft.tags.BlockItemTagId;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 public abstract class ExtendedLanguageProvider extends LanguageProvider {
     public ExtendedLanguageProvider(PackOutput output, String mod_id, String locale) {
         super(output, mod_id, locale);
-        if(locale.contains("-")) throw new IllegalStateException("locals should contain _ not -");
+        if (locale.contains("-")) throw new IllegalStateException("locals should contain _ not -");
     }
 
     protected void add(ItemLike itemLike, String name) {
         add(itemLike.asItem(), name);
+    }
+
+    public void add(BlockItemTagId tagKey, String name) {
+        add(Tags.getTagTranslationKey(tagKey.item()), name);
+        add(Tags.getTagTranslationKey(tagKey.block()), name);
     }
 
     public void addHumanized(DeferredHolder<Item, ? extends Item> item) {
@@ -24,6 +31,11 @@ public abstract class ExtendedLanguageProvider extends LanguageProvider {
 
     public void addHumanized(TagKey<?> tag) {
         add(tag, humanize(tag.location().getPath()));
+    }
+
+    public void addHumanized(BlockItemTagId tag) {
+        addHumanized(tag.item());
+        addHumanized(tag.block());
     }
 
     public void addHumanized(ItemLike block, String id) {
