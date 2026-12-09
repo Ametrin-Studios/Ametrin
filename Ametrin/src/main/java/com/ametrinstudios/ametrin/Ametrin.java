@@ -17,7 +17,7 @@ public final class Ametrin {
         modBus.addListener(Ametrin::gatherServerData);
     }
 
-    public static void gatherServerData(GatherDataEvent.Server event) {
+    public static void gatherServerData(GatherDataEvent.Client event) {
         event.createProvider(AmBlockTagsProvider::new);
         event.createProvider(AmItemTagsProvider::new);
     }
