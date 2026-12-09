@@ -97,11 +97,17 @@ public abstract class ExtendedBlockItemTagsProvider extends BlockItemTagsProvide
     }
 
     public void tagBlockFamily(DeferredBlockFamily family) {
-//        if(family.shouldGenerateForBase()){
-//
-//        }
+        if (family.shouldGenerateForBase()) {
+            for (var tag : family.getAdditionalTags()) {
+                tag(tag).add(getBlockItemId(family.baseBlock()));
+            }
+        }
 
         family.set().variants().forEach((variant, block) -> {
+            final var key = getBlockItemId(block);
+            for (var tag : family.getAdditionalTags()) {
+                tag(tag).add(key);
+            }
             tagVariant(variant, getBlockItemId(block), family.getPreferredTagMaterial());
         });
     }

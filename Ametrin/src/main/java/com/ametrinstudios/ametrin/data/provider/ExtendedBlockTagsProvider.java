@@ -74,11 +74,16 @@ public abstract class ExtendedBlockTagsProvider extends BlockTagsProvider {
     }
 
     public void tagBlockFamily(DeferredBlockFamily family) {
-//        if(family.shouldGenerateForBase()){
-//
-//        }
+        if (family.shouldGenerateForBase()) {
+            for (var tag : family.getAdditionalBlockTags()) {
+                tag(tag).add(family.baseBlock().key());
+            }
+        }
 
         family.set().variants().forEach((variant, block) -> {
+            for (var tag : family.getAdditionalBlockTags()) {
+                tag(tag).add(block.key());
+            }
             tagVariant(variant, block.key(), family.getPreferredTagMaterial());
         });
     }
@@ -100,7 +105,7 @@ public abstract class ExtendedBlockTagsProvider extends BlockTagsProvider {
         var isWooden = preferredTagMaterial == TagMaterial.WOODEN;
         var tag = switch (variant) {
             case FENCE_GATE -> {
-                if(isWooden) yield null;
+                if (isWooden) yield null;
                 tag(BlockTags.MAINTAINS_FARMLAND).add(id);
                 tag(BlockTags.BLOCKS_MOTION_NO_LEAVES).add(id);
                 yield BlockTags.UNSTABLE_BOTTOM_CENTER;

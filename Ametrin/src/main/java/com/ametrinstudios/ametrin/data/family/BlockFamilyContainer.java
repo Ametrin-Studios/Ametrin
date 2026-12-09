@@ -4,6 +4,7 @@ import com.ametrinstudios.ametrin.data.DataProviderExtensions;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -46,6 +47,10 @@ public final class BlockFamilyContainer {
 
     public void add(DeferredBlockFamily family) {
         families.add(family);
+    }
+
+    public void addToCreativeModeTabs(BuildCreativeModeTabContentsEvent event) {
+        values().filter(family -> event.getTabKey() == family.getCreativeModeTabHint()).forEach(family -> family.addToCreateModeTab(event));
     }
 
     public Stream<DeferredBlockFamily> values() {

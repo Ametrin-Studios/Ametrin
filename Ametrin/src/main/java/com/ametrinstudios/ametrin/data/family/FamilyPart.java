@@ -29,6 +29,10 @@ public interface FamilyPart {
     Simple<WallBlock> WALL = new Simple<>(BlockFamily.Variant.WALL, "_wall", (block, properties) -> new WallBlock(properties), BlockRegisterHelper::wallProperties, Optional.of(UnaryOperator.identity()));
     Simple<FenceBlock> FENCE = new Simple<>(BlockFamily.Variant.FENCE, "_fence", (block, properties) -> new FenceBlock(properties), BlockRegisterHelper::fenceProperties, Optional.of(UnaryOperator.identity()));
 
+    static Simple<FenceGateBlock> fenceGate(WoodType woodType) {
+        return new Simple<>(BlockFamily.Variant.FENCE_GATE, "_fence_gate", (block, properties) -> new FenceGateBlock(woodType, properties), BlockRegisterHelper::fenceGateProperties, Optional.of(UnaryOperator.identity()));
+    }
+
     static Simple<ButtonBlock> woodenButton(BlockSetType blockSetType) {
         return button(blockSetType, BlockRegisterHelper.WOOD_BUTTON_TICKS_PRESSED);
     }
@@ -38,11 +42,7 @@ public interface FamilyPart {
     }
 
     static Simple<ButtonBlock> button(BlockSetType blockSetType, int ticksToStayPressed) {
-        return new Simple<>(BlockFamily.Variant.BUTTON, "_fence_gate", (block_, properties) -> new ButtonBlock(blockSetType, ticksToStayPressed, properties), _ -> BlockRegisterHelper.buttonProperties(), Optional.of(UnaryOperator.identity()));
-    }
-
-    static Simple<FenceGateBlock> fenceGate(WoodType woodType) {
-        return new Simple<>(BlockFamily.Variant.FENCE_GATE, "_fence_gate", (block, properties) -> new FenceGateBlock(woodType, properties), BlockRegisterHelper::fenceGateProperties, Optional.of(UnaryOperator.identity()));
+        return new Simple<>(BlockFamily.Variant.BUTTON, "_button", (block_, properties) -> new ButtonBlock(blockSetType, ticksToStayPressed, properties), _ -> BlockRegisterHelper.buttonProperties(), Optional.of(UnaryOperator.identity()));
     }
 
     static FamilyPart existing(BlockFamily.Variant variant, DeferredBlock<? extends Block> block) {

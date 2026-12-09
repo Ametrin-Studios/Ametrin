@@ -2,6 +2,7 @@
 - new APIs for handling block families (`BlockVariantSet`, `DeferredBlockFamily`, `BlockFamilyContainer`, `FamilyPart`)
 - (26.4+) new APIs for tagging (`TagMaterial`)
   - a preferred tag material can be set on `DeferredBlockFamily`
+- (26.4+) `/ametrin auidit-tabs` command (checks which items of a namespace are not in at least one creative tab)
 - (26.4+) define `c:walls/wooden` tag
 - (26.4+) removed `DataProviderExtensions.isWooden` and the related plank indicator system
 - (26.4+) removed `VanillaCompat.Flammable` (use `NeoForgeDataMaps.Flammable`)

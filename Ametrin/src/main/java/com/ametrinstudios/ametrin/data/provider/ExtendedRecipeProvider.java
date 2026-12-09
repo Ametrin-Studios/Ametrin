@@ -52,6 +52,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
             .put(BlockFamily.Variant.TILES, (context, result, material) -> ((ExtendedRecipeProvider) context).stonecutting(RecipeCategory.BUILDING_BLOCKS, result, material, 1))
             .put(BlockFamily.Variant.PILLAR, (context, result, material) -> ((ExtendedRecipeProvider) context).stonecutting(RecipeCategory.BUILDING_BLOCKS, result, material, 1))
             .put(BlockFamily.Variant.COBBLED, (context, result, material) -> ((ExtendedRecipeProvider) context).stonecutting(RecipeCategory.BUILDING_BLOCKS, result, material, 1))
+            .put(BlockFamily.Variant.BUTTON, (context, result, material) -> ((ExtendedRecipeProvider) context).stonecutting(RecipeCategory.REDSTONE, result, material, 1))
             .build();
 
     protected String modId;
@@ -168,33 +169,27 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
     }
 
     protected void fence(ItemLike fence, ItemLike material) {
-        fence(fence, 3, material, Items.STICK, false);
+        fence(fence, 3, material, Items.STICK);
     }
 
     protected void netherFence(ItemLike fence, ItemLike material) {
-        fence(fence, 6, material, Items.NETHER_BRICK, true);
+        fence(fence, 6, material, Items.NETHER_BRICK);
     }
 
-    protected void fence(ItemLike fence, int count, ItemLike material, ItemLike stick, boolean hasStonecutting) {
+    protected void fence(ItemLike fence, int count, ItemLike material, ItemLike stick) {
         shaped(RecipeCategory.DECORATIONS, fence, count).define('W', material).define('#', stick).pattern("W#W").pattern("W#W").unlockedBy(getHasName(material), has(material)).save(output, recipeID(fence, material));
-        if (hasStonecutting) {
-            stonecutting(RecipeCategory.DECORATIONS, fence, material, 1);
-        }
     }
 
     protected void fenceGate(ItemLike fenceGate, ItemLike material) {
-        fenceGate(fenceGate, material, Items.STICK, false);
+        fenceGate(fenceGate, material, Items.STICK);
     }
 
     protected void netherFenceGate(ItemLike fenceGate, ItemLike material) {
-        fenceGate(fenceGate, material, Items.NETHER_BRICK, true);
+        fenceGate(fenceGate, material, Items.NETHER_BRICK);
     }
 
-    protected void fenceGate(ItemLike fenceGate, ItemLike material, ItemLike stick, boolean hasStonecutting) {
+    protected void fenceGate(ItemLike fenceGate, ItemLike material, ItemLike stick) {
         shaped(RecipeCategory.REDSTONE, fenceGate).define('#', stick).define('W', material).pattern("#W#").pattern("#W#").unlockedBy(getHasName(material), has(material)).save(output, recipeID(fenceGate, material));
-        if (hasStonecutting) {
-            stonecutting(RecipeCategory.REDSTONE, fenceGate, material, 1);
-        }
     }
 
     protected void door(ItemLike door, ItemLike material) {
