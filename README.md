@@ -8,8 +8,8 @@ Feel free to join our [Discord Server](https://discord.com/invite/hwA9dd5bVh) in
 - add the [Ametrin maven](https://github.com/Ametrin-Studios/maven)
 ```gradle
 dependencies {
-    implementation "com.ametrinstudios:ametrin:${minecraft_version}-${ametrin_version}"
-    interfaceInjectionData "com.ametrinstudios:ametrin:${minecraft_version}-${ametrin_version}"
+    implementation "com.ametrin:ametrin-${minecraft_version}:${ametrin_version}"
+    interfaceInjectionData "com.ametrin:ametrin-${minecraft_version}:${ametrin_version}"
 }
 ```
 
