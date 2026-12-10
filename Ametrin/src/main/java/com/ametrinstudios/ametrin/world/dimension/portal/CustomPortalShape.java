@@ -9,7 +9,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -152,7 +151,7 @@ public final class CustomPortalShape {
                     return i;
                 }
 
-                if (blockstate.is(Blocks.NETHER_PORTAL)) {
+                if (blockstate.is(data.portalBlock().get().getBlock())) {
                     this.numPortalBlocks++;
                 }
             }

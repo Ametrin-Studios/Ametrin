@@ -33,7 +33,7 @@ public class KeepStateRandomBlockSwapProcessor implements StructureProcessor {
     }
 
     @Override @ParametersAreNonnullByDefault
-    public StructureTemplate.StructureBlockInfo process(LevelReader level, BlockPos pos, BlockPos pos2, StructureTemplate.StructureBlockInfo existing, StructureTemplate.StructureBlockInfo placed, StructurePlaceSettings settings, @Nullable StructureTemplate template) {
+    public StructureTemplate.StructureBlockInfo processBlock(LevelReader level, BlockPos pos, BlockPos pos2, StructureTemplate.StructureBlockInfo existing, StructureTemplate.StructureBlockInfo placed, StructurePlaceSettings settings, @Nullable StructureTemplate template) {
         if(placed.state().is(condition) && (chance == 1 || settings.getRandom(placed.pos()).nextFloat() < chance)){
             return new StructureTemplate.StructureBlockInfo(placed.pos(), changeTo.withPropertiesOf(placed.state()), placed.nbt());
         }

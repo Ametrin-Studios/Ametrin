@@ -794,7 +794,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
             return this;
         }
 
-        public FamilyBuilder generateStonecuttingConversions(BlockFamily baseFamily) {
+        public FamilyBuilder generateStonecuttingConversionsFrom(BlockFamily baseFamily) {
             generateStonecuttingConversionRecipes(family, baseFamily, featureFlags);
 
             family.getVariants().forEach((variant, block) -> {
@@ -803,7 +803,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
             return this;
         }
 
-        public FamilyBuilder generateSmeltingConversions(BlockFamily baseFamily) {
+        public FamilyBuilder generateSmeltingConversionsFrom(BlockFamily baseFamily) {
             generateSmeltingConversionRecipes(family, baseFamily, featureFlags);
             return this;
         }

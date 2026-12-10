@@ -34,7 +34,7 @@ public final class DeferredBlockFamily {
     private final List<BlockItemTagId> additionalTags;
     private final List<TagKey<Block>> additionalBlockTags;
     private final List<TagKey<Item>> additionalItemTags;
-    private @Nullable BlockFamily vanilla;
+    private volatile @Nullable BlockFamily vanilla;
 
 
     private DeferredBlockFamily(boolean generateForBase, BlockVariantSet<DeferredBlock<? extends Block>> set, @Nullable ResourceKey<CreativeModeTab> creativeModeTab, boolean generateModel, boolean generateCraftingRecipe, boolean generateSmeltingRecipe, boolean generateStonecutterRecipe, @Nullable String recipeGroupPrefix, @Nullable String recipeUnlockedBy, boolean generateTags, TagMaterial preferredTagMaterial, List<BlockItemTagId> additionalTags, List<TagKey<Block>> additionalBlockTags, List<TagKey<Item>> additionalItemTags) {
@@ -80,7 +80,7 @@ public final class DeferredBlockFamily {
 
     /// ignores [getCreativeModeTabHint()]
     /// use [BlockFamilyContainer#addToCreativeModeTabs(net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent)]
-    public void addToCreateModeTab(CreativeModeTab.Output builder) {
+    public void addToCreativeModeTab(CreativeModeTab.Output builder) {
         var base = baseBlock().toStack();
         var variants = BlockVariantSet.CREATIVE_TAB_ORDER.stream()
                 .map(this::pickOrEmpty)
@@ -91,7 +91,7 @@ public final class DeferredBlockFamily {
         if (shouldGenerateForBase()) {
             builder.accept(base);
             builder.acceptAll(variants);
-        } else if (builder instanceof BuildCreativeModeTabContentsEvent event && event.getParentEntries().contains(base) && event.getParentEntries().contains(base)) {
+        } else if (builder instanceof BuildCreativeModeTabContentsEvent event && event.getParentEntries().contains(base) && event.getSearchEntries().contains(base)) {
             var anchor = base;
             for (var stack : variants) {
                 event.insertAfter(anchor, stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);

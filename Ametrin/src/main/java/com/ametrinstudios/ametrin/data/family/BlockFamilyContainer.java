@@ -50,7 +50,7 @@ public final class BlockFamilyContainer {
     }
 
     public void addToCreativeModeTabs(BuildCreativeModeTabContentsEvent event) {
-        values().filter(family -> event.getTabKey() == family.getCreativeModeTabHint()).forEach(family -> family.addToCreateModeTab(event));
+        values().filter(family -> event.getTabKey() == family.getCreativeModeTabHint()).forEach(family -> family.addToCreativeModeTab(event));
     }
 
     public Stream<DeferredBlockFamily> values() {

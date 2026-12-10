@@ -1,4 +1,4 @@
-package com.ametrinstudios.ametrin.world.item.helper;
+package com.ametrinstudios.ametrin.world.item;
 
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
