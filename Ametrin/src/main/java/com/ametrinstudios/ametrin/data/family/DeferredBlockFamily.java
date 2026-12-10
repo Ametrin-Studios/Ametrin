@@ -8,6 +8,7 @@ import net.minecraft.tags.BlockItemTagId;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -32,10 +33,11 @@ public final class DeferredBlockFamily {
     private final TagMaterial preferredTagMaterial;
     private final List<BlockItemTagId> additionalTags;
     private final List<TagKey<Block>> additionalBlockTags;
+    private final List<TagKey<Item>> additionalItemTags;
     private @Nullable BlockFamily vanilla;
 
 
-    private DeferredBlockFamily(boolean generateForBase, BlockVariantSet<DeferredBlock<? extends Block>> set, @Nullable ResourceKey<CreativeModeTab> creativeModeTab, boolean generateModel, boolean generateCraftingRecipe, boolean generateSmeltingRecipe, boolean generateStonecutterRecipe, @Nullable String recipeGroupPrefix, @Nullable String recipeUnlockedBy, boolean generateTags, TagMaterial preferredTagMaterial, List<BlockItemTagId> additionalTags, List<TagKey<Block>> additionalBlockTags) {
+    private DeferredBlockFamily(boolean generateForBase, BlockVariantSet<DeferredBlock<? extends Block>> set, @Nullable ResourceKey<CreativeModeTab> creativeModeTab, boolean generateModel, boolean generateCraftingRecipe, boolean generateSmeltingRecipe, boolean generateStonecutterRecipe, @Nullable String recipeGroupPrefix, @Nullable String recipeUnlockedBy, boolean generateTags, TagMaterial preferredTagMaterial, List<BlockItemTagId> additionalTags, List<TagKey<Block>> additionalBlockTags, List<TagKey<Item>> additionalItemTags) {
         this.generateForBase = generateForBase;
         this.set = set;
         this.creativeModeTab = creativeModeTab;
@@ -49,6 +51,7 @@ public final class DeferredBlockFamily {
         this.preferredTagMaterial = preferredTagMaterial;
         this.additionalTags = additionalTags;
         this.additionalBlockTags = additionalBlockTags;
+        this.additionalItemTags = additionalItemTags;
     }
 
     public boolean shouldGenerateForBase() {
@@ -139,6 +142,10 @@ public final class DeferredBlockFamily {
         return additionalBlockTags;
     }
 
+    public List<TagKey<Item>> getAdditionalItemTags() {
+        return additionalItemTags;
+    }
+
     public BlockFamily toVanilla() {
         var result = vanilla;            // one volatile read on the fast path
         if (result == null) {
@@ -187,6 +194,7 @@ public final class DeferredBlockFamily {
         private TagMaterial preferredTagMaterial = TagMaterial.GENERIC;
         private final List<BlockItemTagId> additionalTags = new ArrayList<>();
         private final List<TagKey<Block>> additionalBlockTags = new ArrayList<>();
+        private final List<TagKey<Item>> additionalItemTags = new ArrayList<>();
 
         private Builder(DeferredBlock<? extends Block> base, boolean generateForBase) {
             this.nameStem = base.getId().getPath();
@@ -254,8 +262,13 @@ public final class DeferredBlockFamily {
             return this;
         }
 
-        public DeferredBlockFamily.Builder tag(TagKey<Block> tag) {
+        public DeferredBlockFamily.Builder tagBlocks(TagKey<Block> tag) {
             additionalBlockTags.add(tag);
+            return this;
+        }
+
+        public DeferredBlockFamily.Builder tagItems(TagKey<Item> tag) {
+            additionalItemTags.add(tag);
             return this;
         }
 
@@ -264,7 +277,7 @@ public final class DeferredBlockFamily {
             var context = new FamilyPart.Context(nameStem, base, variants, blockRegister, itemRegister);
             parts.forEach(part -> part.register(context));
             var set = new BlockVariantSet<>(base, variants);
-            return new DeferredBlockFamily(generateForBase, set, creativeModeTab, generateModel, generateCraftingRecipe, generateSmeltingRecipe, generateStonecutterRecipe, recipeGroupPrefix, recipeUnlockedBy, generateTags, preferredTagMaterial, List.copyOf(additionalTags), List.copyOf(additionalBlockTags));
+            return new DeferredBlockFamily(generateForBase, set, creativeModeTab, generateModel, generateCraftingRecipe, generateSmeltingRecipe, generateStonecutterRecipe, recipeGroupPrefix, recipeUnlockedBy, generateTags, preferredTagMaterial, List.copyOf(additionalTags), List.copyOf(additionalBlockTags), List.copyOf(additionalItemTags));
         }
     }
 }
