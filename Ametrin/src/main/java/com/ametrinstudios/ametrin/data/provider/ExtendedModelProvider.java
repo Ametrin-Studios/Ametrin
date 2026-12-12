@@ -49,8 +49,8 @@ public abstract class ExtendedModelProvider extends ModelProvider {
         BlockModelGenerators.SHAPE_CONSUMERS.put(BlockFamily.Variant.SLAB, ExtendedModelProvider::slabOverwrite);
     }
 
-    public ExtendedModelProvider(PackOutput output, String modId) {
-        super(output, modId);
+    public ExtendedModelProvider(PackOutput output) {
+        super(output);
     }
 
     @Override

@@ -9,7 +9,7 @@ import java.util.concurrent.CompletableFuture;
 
 public final class AmBlockTagsProvider extends ExtendedBlockTagsProvider {
     public AmBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, Ametrin.MOD_ID);
+        super(output, lookupProvider);
     }
 
     @Override

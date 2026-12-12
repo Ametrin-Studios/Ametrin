@@ -12,7 +12,7 @@ import java.util.concurrent.CompletableFuture;
 
 public final class TestBlockTagsProvider extends ExtendedBlockTagsProvider {
     public TestBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries, AmetrinTestMod.MOD_ID);
+        super(output, registries);
     }
 
     @Override

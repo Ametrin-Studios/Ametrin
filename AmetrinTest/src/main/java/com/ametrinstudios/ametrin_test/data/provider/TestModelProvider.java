@@ -11,7 +11,7 @@ import net.minecraft.data.PackOutput;
 
 public final class TestModelProvider extends ExtendedModelProvider {
     public TestModelProvider(PackOutput output) {
-        super(output, AmetrinTestMod.MOD_ID);
+        super(output);
     }
 
     @Override

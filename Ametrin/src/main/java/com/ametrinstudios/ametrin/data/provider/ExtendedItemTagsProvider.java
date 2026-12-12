@@ -25,8 +25,8 @@ public abstract class ExtendedItemTagsProvider extends ItemTagsProvider {
     @Deprecated
     private final List<ItemTagProviderRule> itemTagProviderRules = new ArrayList<>();
 
-    public ExtendedItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, String modId) {
-        super(output, lookupProvider, modId);
+    public ExtendedItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, lookupProvider);
     }
 
     {

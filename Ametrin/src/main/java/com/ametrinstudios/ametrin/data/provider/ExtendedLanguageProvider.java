@@ -11,9 +11,9 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 public abstract class ExtendedLanguageProvider extends LanguageProvider {
-    public ExtendedLanguageProvider(PackOutput output, String mod_id, String locale) {
-        super(output, mod_id, locale);
-        if (locale.contains("-")) throw new IllegalStateException("locals should contain _ not -");
+    public ExtendedLanguageProvider(PackOutput output, String locale) {
+        super(output, locale);
+        if (locale.contains("-")) throw new IllegalStateException("locales should contain _ not -");
     }
 
     protected void add(ItemLike itemLike, String name) {

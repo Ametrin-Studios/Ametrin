@@ -43,13 +43,14 @@ public final class AmetrinTestMod {
 
     // Server data uses Client event because I don't need to run them separately
     public static void gatherServerData(GatherDataEvent.Client event) {
-        event.createProvider(TestBiomeTagsProvider::new);
-        event.createBlockAndItemTags(TestBlockTagsProvider::new, TestItemTagsProvider::new);
+        event.addProvider(TestBiomeTagsProvider::new);
+        event.addProvider(TestBlockTagsProvider::new);
+        event.addProvider(TestItemTagsProvider::new);
     }
 
     public static void gatherClientData(GatherDataEvent.Client event) {
-        event.createProvider(TestModelProvider::new);
-        event.createProvider(TestLanguageProvider::new);
+        event.addProvider(TestModelProvider::new);
+        event.addProvider(TestLanguageProvider::new);
     }
 
     public static Identifier locate(String key) {

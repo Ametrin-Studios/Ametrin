@@ -1,14 +1,13 @@
 package com.ametrinstudios.ametrin_test.data.provider;
 
 import com.ametrinstudios.ametrin.data.provider.ExtendedLanguageProvider;
-import com.ametrinstudios.ametrin_test.AmetrinTestMod;
 import com.ametrinstudios.ametrin_test.registry.TestBlocks;
 import com.ametrinstudios.ametrin_test.registry.TestItems;
 import net.minecraft.data.PackOutput;
 
 public final class TestLanguageProvider extends ExtendedLanguageProvider {
     public TestLanguageProvider(PackOutput output) {
-        super(output, AmetrinTestMod.MOD_ID, "en_us");
+        super(output, "en_us");
     }
 
     @Override

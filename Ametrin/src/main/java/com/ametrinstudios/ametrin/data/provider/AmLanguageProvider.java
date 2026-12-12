@@ -1,12 +1,11 @@
 package com.ametrinstudios.ametrin.data.provider;
 
-import com.ametrinstudios.ametrin.Ametrin;
 import com.ametrinstudios.ametrin.registry.AmetrinTags;
 import net.minecraft.data.PackOutput;
 
 public final class AmLanguageProvider extends ExtendedLanguageProvider{
     public AmLanguageProvider(PackOutput output) {
-        super(output, Ametrin.MOD_ID, "en_us");
+        super(output, "en_us");
     }
 
     @Override

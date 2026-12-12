@@ -26,8 +26,8 @@ public abstract class ExtendedBlockTagsProvider extends BlockTagsProvider {
     @Deprecated(forRemoval = true, since = "26.4")
     public ArrayList<BlockTagProviderRule> blockTagProviderRules = new ArrayList<>();
 
-    public ExtendedBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, String modID) {
-        super(output, registries, modID);
+    public ExtendedBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        super(output, registries);
     }
 
     @Deprecated

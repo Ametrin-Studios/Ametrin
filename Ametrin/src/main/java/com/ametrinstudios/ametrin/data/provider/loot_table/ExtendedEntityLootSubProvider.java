@@ -1,5 +1,6 @@
 package com.ametrinstudios.ametrin.data.provider.loot_table;
 
+import net.minecraft.core.Holder;
 import net.minecraft.data.loot.EntityLootSubProvider;
 import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.world.entity.EntityType;
@@ -13,5 +14,5 @@ public abstract class ExtendedEntityLootSubProvider extends EntityLootSubProvide
     }
 
     @Override
-    protected abstract Stream<EntityType<?>> getKnownEntityTypes();
+    protected abstract Stream<Holder.Reference<EntityType<?>>> getKnownEntityTypes();
 }

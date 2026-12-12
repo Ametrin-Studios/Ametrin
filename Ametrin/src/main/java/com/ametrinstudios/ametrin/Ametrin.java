@@ -19,9 +19,9 @@ public final class Ametrin {
     }
 
     public static void gatherData(GatherDataEvent.Client event) {
-        event.createProvider(AmBlockTagsProvider::new);
-        event.createProvider(AmItemTagsProvider::new);
-        event.createProvider(AmLanguageProvider::new);
+        event.addProvider(AmBlockTagsProvider::new);
+        event.addProvider(AmItemTagsProvider::new);
+        event.addProvider(AmLanguageProvider::new);
     }
 
     @ApiStatus.Internal
