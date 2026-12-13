@@ -6,7 +6,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.BlockUtil;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
@@ -186,7 +185,7 @@ public final class PortalHelper {
                 return Optional.empty();
             }
 
-            blockpos = new BlockPos(pos.getX() - direction.getStepX(), Mth.clamp(pos.getY(), k1, i2), pos.getZ() - direction.getStepZ())
+            blockpos = new BlockPos(pos.getX() - direction.getStepX(), Math.clamp(pos.getY(), k1, i2), pos.getZ() - direction.getStepZ())
                     .immutable();
             blockpos = worldborder.clampToBounds(blockpos);
             Direction direction1 = direction.getClockWise();

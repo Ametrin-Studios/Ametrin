@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import org.apache.commons.lang3.function.TriConsumer;
 import org.apache.commons.lang3.function.TriFunction;
@@ -18,9 +19,9 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 public record WoodTypeCollection<T>(Map<WoodType, T> map) {
-    public static final List<WoodType> VANILLA_TYPES = WoodType.values().toList();
     public static final List<WoodType> VANILLA_OVERWORLD_TYPES = List.of(WoodType.OAK, WoodType.SPRUCE, WoodType.BIRCH, WoodType.JUNGLE, WoodType.ACACIA, WoodType.DARK_OAK, WoodType.MANGROVE, WoodType.CHERRY, WoodType.PALE_OAK, WoodType.POPLAR);
     public static final List<WoodType> VANILLA_NETHER_TYPES = List.of(WoodType.CRIMSON, WoodType.WARPED);
+    public static final List<WoodType> VANILLA_TYPES = Stream.concat(VANILLA_OVERWORLD_TYPES.stream(), VANILLA_NETHER_TYPES.stream()).toList();
 
     public static final WoodTypeCollection<Block> VANILLA_OVERWORLD_SAPLINGS = new WoodTypeCollection<>(ImmutableMap.of(
             WoodType.OAK, Blocks.OAK_SAPLING,
@@ -125,6 +126,27 @@ public record WoodTypeCollection<T>(Map<WoodType, T> map) {
             WoodType.WARPED, Blocks.STRIPPED_WARPED_HYPHAE
     ));
     public static final WoodTypeCollection<Block> VANILLA_STRIPPED_WOODS = WoodTypeCollection.combine(VANILLA_OVERWORLD_STRIPPED_WOODS, VANILLA_NETHER_STRIPPED_HYPHAES);
+
+    public static final WoodTypeCollection<BlockSetType> VANILLA_OVERWORLD_BLOCK_SET_TYPES = new WoodTypeCollection<>(ImmutableMap.of(
+            WoodType.OAK, BlockSetType.OAK,
+            WoodType.SPRUCE, BlockSetType.SPRUCE,
+            WoodType.BIRCH, BlockSetType.BIRCH,
+            WoodType.JUNGLE, BlockSetType.JUNGLE,
+            WoodType.ACACIA, BlockSetType.ACACIA,
+            WoodType.DARK_OAK, BlockSetType.DARK_OAK,
+            WoodType.MANGROVE, BlockSetType.MANGROVE,
+            WoodType.CHERRY, BlockSetType.CHERRY,
+            WoodType.PALE_OAK, BlockSetType.PALE_OAK,
+            WoodType.POPLAR, BlockSetType.POPLAR
+    ));
+
+    public static final WoodTypeCollection<BlockSetType> VANILLA_NETHER_BLOCK_SET_TYPES = new WoodTypeCollection<>(ImmutableMap.of(
+            WoodType.CRIMSON, BlockSetType.CRIMSON,
+            WoodType.WARPED, BlockSetType.WARPED
+    ));
+    public static final WoodTypeCollection<BlockSetType> VANILLA_BLOCK_SET_TYPES = WoodTypeCollection.combine(VANILLA_OVERWORLD_BLOCK_SET_TYPES, VANILLA_NETHER_BLOCK_SET_TYPES);
+
+
 
     public Stream<T> stream() {
         return map.values().stream();

@@ -16,19 +16,18 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-import static com.ametrinstudios.ametrin.world.block.helper.BlockBehaviourPropertiesHelper.copyProperties;
 import static com.ametrinstudios.ametrin.world.block.helper.BlockRegisterHelper.portalBlock;
+import static net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy;
 
 public final class TestBlocks {
     public static final DeferredRegister.Blocks REGISTER = DeferredRegister.createBlocks(AmetrinTestMod.MOD_ID);
     public static final BlockFamilyContainer BLOCK_FAMILIES = new BlockFamilyContainer(REGISTER, TestItems.REGISTER);
 
-    private static final BlockBehaviour.Properties DEFAULT_PROPERTIES = copyProperties(Blocks.STONE);
 
-    public static final DeferredBlock<Block> TEST_BLOCK = REGISTER.registerSimpleBlock("test_block", () -> copyProperties(DEFAULT_PROPERTIES).friction(0.9f));
-    public static final DeferredBlock<RotatedPillarBlock> TEST_LOG = registerWithItem("test_log", RotatedPillarBlock::new, () -> copyProperties(Blocks.OAK_LOG));
-    public static final DeferredBlock<CustomHeadBlock> TEST_SKULL = REGISTER.registerBlock("test_skull", CustomHeadBlock::new, ()-> copyProperties(Blocks.SKELETON_SKULL));
-    public static final DeferredBlock<CustomWallHeadBlock> TEST_SKULL_WALL = REGISTER.registerBlock("test_skull_wall", properties-> new CustomWallHeadBlock(TestItems.TEST_SKULL, properties), ()-> copyProperties(Blocks.SKELETON_WALL_SKULL));
+    public static final DeferredBlock<Block> TEST_BLOCK = REGISTER.registerSimpleBlock("test_block", () -> ofFullCopy(Blocks.STONE).friction(0.9f));
+    public static final DeferredBlock<RotatedPillarBlock> TEST_LOG = registerWithItem("test_log", RotatedPillarBlock::new, () -> ofFullCopy(Blocks.OAK_LOG));
+    public static final DeferredBlock<CustomHeadBlock> TEST_SKULL = REGISTER.registerBlock("test_skull", CustomHeadBlock::new, ()-> ofFullCopy(Blocks.SKELETON_SKULL));
+    public static final DeferredBlock<CustomWallHeadBlock> TEST_SKULL_WALL = REGISTER.registerBlock("test_skull_wall", properties-> new CustomWallHeadBlock(TestItems.TEST_SKULL, properties), ()-> ofFullCopy(Blocks.SKELETON_WALL_SKULL));
 
     public static final DeferredBlock<PortalBlock> TEST_PORTAL = REGISTER.registerBlock("test_portal", portalBlock(TestPortals.TEST_PORTAL, 11), BlockBehaviour.Properties::of);
 

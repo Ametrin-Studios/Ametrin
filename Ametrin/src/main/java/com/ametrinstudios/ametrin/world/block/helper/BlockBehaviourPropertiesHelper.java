@@ -2,7 +2,7 @@ package com.ametrinstudios.ametrin.world.block.helper;
 
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
-@Deprecated
+@Deprecated(forRemoval = true, since = "26.4")
 public final class BlockBehaviourPropertiesHelper {
     private BlockBehaviourPropertiesHelper() { }
 

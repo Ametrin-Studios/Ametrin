@@ -7,6 +7,7 @@ import net.minecraft.data.BlockFamily;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -30,6 +31,18 @@ public interface FamilyPart {
 
     static Simple<FenceGateBlock> fenceGate(WoodType woodType) {
         return new Simple<>(BlockFamily.Variant.FENCE_GATE, "_fence_gate", (block, properties) -> new FenceGateBlock(woodType, properties), BlockRegisterHelper::fenceGateProperties, Optional.of(UnaryOperator.identity()));
+    }
+
+    static Simple<ButtonBlock> woodenButton(BlockSetType blockSetType) {
+        return button(blockSetType, BlockRegisterHelper.WOOD_BUTTON_TICKS_PRESSED);
+    }
+
+    static Simple<ButtonBlock> stoneButton(BlockSetType blockSetType) {
+        return button(blockSetType, BlockRegisterHelper.STONE_BUTTON_TICKS_PRESSED);
+    }
+
+    static Simple<ButtonBlock> button(BlockSetType blockSetType, int ticksToStayPressed) {
+        return new Simple<>(BlockFamily.Variant.BUTTON, "_button", (block_, properties) -> new ButtonBlock(blockSetType, ticksToStayPressed, properties), _ -> BlockRegisterHelper.buttonProperties(), Optional.of(UnaryOperator.identity()));
     }
 
     static FamilyPart existing(BlockFamily.Variant variant, DeferredBlock<? extends Block> block) {
@@ -74,7 +87,10 @@ public interface FamilyPart {
         }
     }
 
-    record Simple<B extends Block>(BlockFamily.Variant variant, String suffix, BiFunction<Block, BlockBehaviour.Properties, B> factory, Function<Block, BlockBehaviour.Properties> properties, Optional<UnaryOperator<Item.Properties>> itemProperties) implements FamilyPart {
+    record Simple<B extends Block>(BlockFamily.Variant variant, String suffix,
+                                   BiFunction<Block, BlockBehaviour.Properties, B> factory,
+                                   Function<Block, BlockBehaviour.Properties> properties,
+                                   Optional<UnaryOperator<Item.Properties>> itemProperties) implements FamilyPart {
 
         public <R extends Block> Simple<R> factory(BiFunction<Block, BlockBehaviour.Properties, R> factory) {
             return new Simple<>(variant, suffix, factory, properties, itemProperties);

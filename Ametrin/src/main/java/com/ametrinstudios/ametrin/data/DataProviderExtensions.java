@@ -46,6 +46,7 @@ public final class DataProviderExtensions {
         return name.matches(".*(log|stem).*");
     }
 
+    @Deprecated
     public static boolean isWood(String name) {
         return name.matches(".*(wood|hyphae).*");
     }

@@ -13,7 +13,7 @@ import java.util.concurrent.CompletableFuture;
 public final class TestBiomeTagsProvider extends BiomeTagsProvider {
 
     public TestBiomeTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, AmetrinTestMod.MOD_ID);
+        super(output, lookupProvider);
     }
 
     @Override

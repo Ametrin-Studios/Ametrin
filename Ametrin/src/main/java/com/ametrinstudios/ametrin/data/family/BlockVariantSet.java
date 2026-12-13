@@ -6,6 +6,7 @@ import com.google.common.collect.Sets;
 import net.minecraft.data.BlockFamily;
 import org.apache.commons.lang3.function.TriConsumer;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -15,6 +16,18 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 
 public record BlockVariantSet<T>(T baseBlock, Map<BlockFamily.Variant, T> variants) {
+
+    public static final List<BlockFamily.Variant> CREATIVE_TAB_ORDER = List.of(
+            BlockFamily.Variant.STAIRS,
+            BlockFamily.Variant.SLAB,
+            BlockFamily.Variant.WALL,
+            BlockFamily.Variant.FENCE,
+            BlockFamily.Variant.FENCE_GATE,
+            BlockFamily.Variant.DOOR,
+            BlockFamily.Variant.TRAPDOOR,
+            BlockFamily.Variant.PRESSURE_PLATE,
+            BlockFamily.Variant.BUTTON
+    );
 
     public BlockVariantSet {
         variants = Maps.immutableEnumMap(variants);

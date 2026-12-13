@@ -59,7 +59,7 @@ public abstract class MixinBlockBehaviorProperties implements IMixinBlockBehavio
     @Shadow BlockBehaviour.OffsetFunction offsetFunction;
     @Shadow float fallDistanceReduction;
 
-    @SuppressWarnings("deprecation")
+    @Deprecated
     public BlockBehaviour.Properties copy() {
         BlockBehaviour.Properties properties = BlockBehaviour.Properties.of()
                 .mapColor(mapColor)

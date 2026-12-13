@@ -7,6 +7,7 @@ import net.minecraft.world.effect.MobEffectCategory;
 
 import java.awt.*;
 
+@Deprecated(forRemoval = true)
 public class ExternalEffect extends MobEffect {
     public ExternalEffect(MobEffectCategory category, Color color) {
         super(category, ColorHelper.colorToInt(color));

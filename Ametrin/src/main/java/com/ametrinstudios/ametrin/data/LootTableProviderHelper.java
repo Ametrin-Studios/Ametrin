@@ -94,7 +94,7 @@ public final class LootTableProviderHelper {
         return ContextIntProviders.between(min, max);
     }
 
-    @Deprecated
+    @Deprecated(forRemoval = true)
     public static LootPool.Builder pool(Holder<ContextIntProvider> rolls) {
         return LootPool.lootPool().setRolls(rolls);
     }

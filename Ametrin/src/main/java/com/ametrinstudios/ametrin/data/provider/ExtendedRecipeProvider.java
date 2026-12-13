@@ -1,5 +1,6 @@
 package com.ametrinstudios.ametrin.data.provider;
 
+import com.ametrinstudios.ametrin.data.family.DeferredBlockFamily;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.logging.LogUtils;
 import net.minecraft.advancements.Advancement;
@@ -51,6 +52,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
             .put(BlockFamily.Variant.TILES, (context, result, material) -> ((ExtendedRecipeProvider) context).stonecutting(RecipeCategory.BUILDING_BLOCKS, result, material, 1))
             .put(BlockFamily.Variant.PILLAR, (context, result, material) -> ((ExtendedRecipeProvider) context).stonecutting(RecipeCategory.BUILDING_BLOCKS, result, material, 1))
             .put(BlockFamily.Variant.COBBLED, (context, result, material) -> ((ExtendedRecipeProvider) context).stonecutting(RecipeCategory.BUILDING_BLOCKS, result, material, 1))
+            .put(BlockFamily.Variant.BUTTON, (context, result, material) -> ((ExtendedRecipeProvider) context).stonecutting(RecipeCategory.REDSTONE, result, material, 1))
             .build();
 
     protected String modId;
@@ -167,33 +169,27 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
     }
 
     protected void fence(ItemLike fence, ItemLike material) {
-        fence(fence, 3, material, Items.STICK, false);
+        fence(fence, 3, material, Items.STICK);
     }
 
     protected void netherFence(ItemLike fence, ItemLike material) {
-        fence(fence, 6, material, Items.NETHER_BRICK, true);
+        fence(fence, 6, material, Items.NETHER_BRICK);
     }
 
-    protected void fence(ItemLike fence, int count, ItemLike material, ItemLike stick, boolean hasStonecutting) {
+    protected void fence(ItemLike fence, int count, ItemLike material, ItemLike stick) {
         shaped(RecipeCategory.DECORATIONS, fence, count).define('W', material).define('#', stick).pattern("W#W").pattern("W#W").unlockedBy(getHasName(material), has(material)).save(output, recipeID(fence, material));
-        if (hasStonecutting) {
-            stonecutting(RecipeCategory.DECORATIONS, fence, material, 1);
-        }
     }
 
     protected void fenceGate(ItemLike fenceGate, ItemLike material) {
-        fenceGate(fenceGate, material, Items.STICK, false);
+        fenceGate(fenceGate, material, Items.STICK);
     }
 
     protected void netherFenceGate(ItemLike fenceGate, ItemLike material) {
-        fenceGate(fenceGate, material, Items.NETHER_BRICK, true);
+        fenceGate(fenceGate, material, Items.NETHER_BRICK);
     }
 
-    protected void fenceGate(ItemLike fenceGate, ItemLike material, ItemLike stick, boolean hasStonecutting) {
+    protected void fenceGate(ItemLike fenceGate, ItemLike material, ItemLike stick) {
         shaped(RecipeCategory.REDSTONE, fenceGate).define('#', stick).define('W', material).pattern("#W#").pattern("#W#").unlockedBy(getHasName(material), has(material)).save(output, recipeID(fenceGate, material));
-        if (hasStonecutting) {
-            stonecutting(RecipeCategory.REDSTONE, fenceGate, material, 1);
-        }
     }
 
     protected void door(ItemLike door, ItemLike material) {
@@ -539,19 +535,17 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
 
     }
 
-    protected void generateRecipes(BlockFamily family, FeatureFlagSet flagSet) {
+    protected void generateRecipes(BlockFamily family, FeatureFlagSet flagSet, Set<BlockFamily.Variant> ignored) {
         family.getVariants().forEach((variant, result) -> {
-            if (result.requiredFeatures().isSubsetOf(flagSet)) {
-                if (family.shouldGenerateCraftingRecipe()) {
-                    this.generateCraftingRecipe(family, variant, result, this.getBaseBlockForCrafting(family, variant));
-                }
+            if (result.requiredFeatures().isSubsetOf(flagSet) && !ignored.contains(variant)) {
+                this.generateCraftingRecipe(family, variant, result, this.getBaseBlockForCrafting(family, variant));
 
                 if (family.shouldGenerateSmeltingRecipe()) {
                     this.generateSmeltingRecipe(variant, result, this.getBaseBlockForCrafting(family, variant));
                 }
 
                 if (family.shouldGenerateStonecutterRecipe()) {
-                    this.generateStonecutterRecipe(family, variant, family.getBaseBlock());
+                    this.generateStonecutterRecipe(family, variant, this.getBaseBlockForCrafting(family, variant));
                 }
             }
         });
@@ -672,6 +666,10 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
         SimpleCookingRecipeBuilder.smoking(tag(ingredient), RecipeCategory.FOOD, result, xp, time).unlockedBy(getHasName(ingredient), has(ingredient)).save(output, smokingRecipeID(result, ingredient));
     }
 
+    public void generateForEnabledFamilies(Stream<DeferredBlockFamily> families) {
+        families.filter(DeferredBlockFamily::shouldGenerateCraftingRecipe).forEach(family -> family(family).generate());
+    }
+
     protected ResourceKey<Recipe<?>> recipeID(ItemLike result, ItemLike ingredient) {
         return prefixedRecipeID(result, ingredient, "");
     }
@@ -765,6 +763,10 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
         return Identifier.fromNamespaceAndPath(modId, key);
     }
 
+    protected FamilyBuilder family(DeferredBlockFamily family) {
+        return new FamilyBuilder(family.toVanilla(), DEFAULT_FEATURE_FLAG_SET);
+    }
+
     protected FamilyBuilder family(BlockFamily family) {
         return new FamilyBuilder(family, DEFAULT_FEATURE_FLAG_SET);
     }
@@ -783,11 +785,16 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
         }
 
         public FamilyBuilder generate() {
-            generateRecipes(family, featureFlags);
+            generateRecipes(family, featureFlags, Set.of());
             return this;
         }
 
-        public FamilyBuilder generateStonecuttingConversions(BlockFamily baseFamily) {
+        public FamilyBuilder generateIgnoring(Set<BlockFamily.Variant> ignored) {
+            generateRecipes(family, featureFlags, ignored);
+            return this;
+        }
+
+        public FamilyBuilder generateStonecuttingConversionsFrom(BlockFamily baseFamily) {
             generateStonecuttingConversionRecipes(family, baseFamily, featureFlags);
 
             family.getVariants().forEach((variant, block) -> {
@@ -796,7 +803,7 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
             return this;
         }
 
-        public FamilyBuilder generateSmeltingConversions(BlockFamily baseFamily) {
+        public FamilyBuilder generateSmeltingConversionsFrom(BlockFamily baseFamily) {
             generateSmeltingConversionRecipes(family, baseFamily, featureFlags);
             return this;
         }

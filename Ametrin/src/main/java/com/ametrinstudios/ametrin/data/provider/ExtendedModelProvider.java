@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import java.util.HashMap;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 public abstract class ExtendedModelProvider extends ModelProvider {
@@ -56,7 +57,13 @@ public abstract class ExtendedModelProvider extends ModelProvider {
     protected abstract void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels);
 
     public void createForEnabledFamilies(BlockModelGenerators blockModels, Stream<DeferredBlockFamily> families) {
-        families.filter(DeferredBlockFamily::shouldGenerateModel).forEach(family -> createForFamily(blockModels, family));
+        families.filter(DeferredBlockFamily::shouldGenerateModel).forEach(family -> {
+            try {
+                createForFamily(blockModels, family);
+            } catch (Exception e) {
+                throw new RuntimeException("Failed generating block models for: " + family.baseBlock().key().identifier(), e);
+            }
+        });
     }
 
     public void createForFamily(BlockModelGenerators blockModels, DeferredBlockFamily family) {
@@ -72,6 +79,10 @@ public abstract class ExtendedModelProvider extends ModelProvider {
         }
     }
 
+    public void createForFamily(BlockModelGenerators blockModels, DeferredBlockFamily family, Function<Block, TextureMapping> textureMapping) {
+        createForFamily(blockModels, family, textureMapping.apply(family.baseBlock().get()));
+    }
+
     public void createForFamily(BlockModelGenerators blockModels, DeferredBlockFamily family, TextureMapping textureMapping) {
         if (family.shouldGenerateForBase()) {
             blockModels.family(family.baseBlock().get(), new TexturedModel(textureMapping, ModelTemplates.CUBE)).generateFor(family.toVanilla());
@@ -80,18 +91,16 @@ public abstract class ExtendedModelProvider extends ModelProvider {
         }
     }
 
-    /**
-     * create a custom head model<br>
-     * assumes all textures are opaque, there are no texture on the inside of the head
-     */
+    /// create a custom head model
+    ///
+    /// assumes all textures are opaque, there is no texture on the inside of the head
     public final void createCustomHead(BlockModelGenerators blockModels, Block head, Block wallHead) {
         createCustomHeadImpl(blockModels, head, wallHead, WALL_HEAD, HEAD_0, HEAD_1, HEAD_2, HEAD_3);
     }
 
-    /**
-     * create a custom head model<br>
-     * mirrors outside textures to the inside so the player can look inside
-     */
+    /// create a custom head model
+    ///
+    /// mirrors outside textures to the inside so the player can look inside
     public final void createCustomHeadCutout(BlockModelGenerators blockModels, Block head, Block wallHead) {
         createCustomHeadImpl(blockModels, head, wallHead, WALL_HEAD_CUTOUT, HEAD_0_CUTOUT, HEAD_1_CUTOUT, HEAD_2_CUTOUT, HEAD_3_CUTOUT);
     }

@@ -1,6 +1,6 @@
 package com.ametrinstudios.ametrin.util;
 
-public class Armor{
+//public class Armor{
 //    protected final ArmorMaterial.Layer material;
 //    protected final String textureLayer1, textureLayer2;
 //
@@ -28,4 +28,4 @@ public class Armor{
 //        }
 //        return textureLayer1;
 //    }
-}
+//}
