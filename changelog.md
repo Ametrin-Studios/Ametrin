@@ -3,10 +3,10 @@
 
 ## 1.3.0
 - new APIs for handling block families (`BlockVariantSet`, `DeferredBlockFamily`, `BlockFamilyContainer`, `FamilyPart`)
-- (26.4+) new APIs for tagging (`TagMaterial`)
+- (26.3+) new APIs for tagging (`TagMaterial`)
   - a preferred tag material can be set on `DeferredBlockFamily`
-- (26.4+) `/ametrin audit-tabs` command (checks which items of a namespace are not in at least one creative tab)
-- (26.4+) define `c:walls/wooden` tag
+- (26.3+) `/ametrin audit-tabs` command (checks which items of a namespace are not in at least one creative tab)
+- (26.3+) define `c:walls/wooden` tag
 - (26.4+) removed `DataProviderExtensions.isWooden` and the related plank indicator system
 - (26.4+) removed `VanillaCompat.Flammable` (use `NeoForgeDataMaps.Flammable`)
 - (26.4+) removed `ExternalEffect`
@@ -14,7 +14,7 @@
 ## 1.2.3
 - (26.3+) deprecate `VanillaCompat.Flammable` in favor of `NeoForgeDataMaps.FLAMMABLE`
 - (26.3+) deprecate `DataProviderExtensions.getColorBlockItemTag` and `getColorBlockTag`
-- (26.3+) remove `VanillaHack`
+- (26.3+) removed `VanillaHack`
 - (1.21.1) deprecate `VanillaHack`
 
 ## 1.2.2
