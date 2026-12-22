@@ -39,14 +39,13 @@ public abstract class ExtendedAdvancementSubProvider extends AdvancementSubProvi
     @Override
     public abstract void generate();
 
-    protected AdvancementBuilder builder(HolderLookup.Provider registries, String key) {
-        return new AdvancementBuilder(registries, modId, key);
+    protected AdvancementBuilder builder(String key) {
+        return new AdvancementBuilder(modId, key);
     }
 
     public static class AdvancementBuilder {
         private final String namespace;
         private final String name;
-        private final HolderLookup.Provider registries;
         @Nullable
         private ItemStackTemplate displayItem;
         @Nullable
@@ -60,8 +59,7 @@ public abstract class ExtendedAdvancementSubProvider extends AdvancementSubProvi
         private AdvancementRequirements.Strategy criterionStrategy = AdvancementRequirements.Strategy.AND;
         private final List<Pair<String, Criterion<?>>> criteria = new ArrayList<>();
 
-        public AdvancementBuilder(HolderLookup.Provider registries, String namespace, String name) {
-            this.registries = registries;
+        public AdvancementBuilder(String namespace, String name) {
             this.namespace = namespace;
             this.name = name;
         }
@@ -135,28 +133,22 @@ public abstract class ExtendedAdvancementSubProvider extends AdvancementSubProvi
         }
 
         /// add one criterion containing all structures (entering one of them satisfy the criteria, independent of [#criterionStrategy(net.minecraft.advancements.AdvancementRequirements.Strategy)]
-        public AdvancementBuilder onEnterAnyStructure(String criterionName, Stream<ResourceKey<Structure>> structures) {
-            var lookup = registries.lookupOrThrow(Registries.STRUCTURE);
-            var holders = structures.map(lookup::getOrThrow);
-            return addCriterion(criterionName, PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.location().setStructures(HolderSet.direct(holders.toList()))));
+        public AdvancementBuilder onEnterAnyStructure(String criterionName, List<Holder<Structure>> structures) {
+            return addCriterion(criterionName, PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.location().setStructures(HolderSet.direct(structures))));
         }
 
         /// add separate criteria for each structure
-        public AdvancementBuilder onEnterAllStructures(Stream<ResourceKey<Structure>> structures) {
-            var lookup = registries.lookupOrThrow(Registries.STRUCTURE);
-            structures.map(lookup::getOrThrow).forEach(this::onEnterStructure);
+        public AdvancementBuilder onEnterAllStructures(Stream<Holder<Structure>> structures) {
+            structures.forEach(this::onEnterStructure);
             return this;
         }
 
-        public AdvancementBuilder onEnterStructure(TagKey<Structure> structure) {
-            var lookup = registries.lookupOrThrow(Registries.STRUCTURE);
-            var structures = lookup.getOrThrow(structure);
-            return addCriterion("entered_" + structure.location().getPath().replace('/', '_'), PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.location().setStructures(structures)));
+        public AdvancementBuilder onEnterStructure(HolderSet.Named<Structure> structure) {
+            return onEnterStructure("entered_" + structure.key().location().getPath().replace('/', '_'), structure);
         }
 
-        public AdvancementBuilder onEnterStructure(ResourceKey<Structure> structure) {
-            var lookup = registries.lookupOrThrow(Registries.STRUCTURE);
-            return onEnterStructure(lookup.getOrThrow(structure));
+        public AdvancementBuilder onEnterStructure(String criterionName, HolderSet<Structure> structure) {
+            return addCriterion(criterionName, PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.location().setStructures(structure)));
         }
 
         public AdvancementBuilder onEnterStructure(Holder<Structure> structure) {

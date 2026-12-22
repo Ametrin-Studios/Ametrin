@@ -39,6 +39,7 @@ public final class AmetrinTestMod {
                 new LootTableProvider.SubProviderEntry(TestBlockLootProvider::new, LootContextParamSets.BLOCK),
                 new LootTableProvider.SubProviderEntry(TestChestLootProvider::new, LootContextParamSets.CHEST)
         );
+        event.advancement(TestAdvancementSubProvider::new);
     }
 
     // Server data uses Client event because I don't need to run them separately

@@ -1,5 +1,6 @@
 ## 1.3.1
 - (26.4+) removed `getFlammability`/`getFireSpreadSpeed` overrides from `SimpleDoublePlantBlock` and `AgeableBushBlock` (Block flammability is data-driven. add your blocks to `NeoForgeDataMaps.FLAMMABLE` using `FireBlock.IGNITE_INSTANT` and `FireBlock.BURN_INSTANT`)
+- (26.3+) fix `AdvancementBuilder`
 
 ## 1.3.0
 - new APIs for handling block families (`BlockVariantSet`, `DeferredBlockFamily`, `BlockFamilyContainer`, `FamilyPart`)

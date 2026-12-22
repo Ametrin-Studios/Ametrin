@@ -1,0 +1,37 @@
+{
+  "criteria": {
+    "entered_abandoned_camp_bamboo_jungle": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "minecraft:abandoned_camp_bamboo_jungle"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:block/mossy_cobblestone",
+    "description": {
+      "translate": "advancements.ametrin_test.test.description"
+    },
+    "icon": {
+      "id": "minecraft:map"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.ametrin_test.test.title"
+    }
+  },
+  "requirements": [
+    [
+      "entered_abandoned_camp_bamboo_jungle"
+    ]
+  ]
+}
