@@ -26,8 +26,8 @@ public final class TestBlocks {
 
     public static final DeferredBlock<Block> TEST_BLOCK = REGISTER.registerSimpleBlock("test_block", () -> ofFullCopy(Blocks.STONE).friction(0.9f));
     public static final DeferredBlock<RotatedPillarBlock> TEST_LOG = registerWithItem("test_log", RotatedPillarBlock::new, () -> ofFullCopy(Blocks.OAK_LOG));
-    public static final DeferredBlock<CustomHeadBlock> TEST_SKULL = REGISTER.registerBlock("test_skull", CustomHeadBlock::new, ()-> ofFullCopy(Blocks.SKELETON_SKULL));
-    public static final DeferredBlock<CustomWallHeadBlock> TEST_SKULL_WALL = REGISTER.registerBlock("test_skull_wall", properties-> new CustomWallHeadBlock(TestItems.TEST_SKULL, properties), ()-> ofFullCopy(Blocks.SKELETON_WALL_SKULL));
+    public static final DeferredBlock<CustomHeadBlock> TEST_SKULL = REGISTER.registerBlock("test_skull", CustomHeadBlock::new, () -> ofFullCopy(Blocks.SKELETON_SKULL));
+    public static final DeferredBlock<CustomWallHeadBlock> TEST_SKULL_WALL = REGISTER.registerBlock("test_skull_wall", properties -> new CustomWallHeadBlock(TestItems.TEST_SKULL, properties), () -> ofFullCopy(Blocks.SKELETON_WALL_SKULL));
 
     public static final DeferredBlock<PortalBlock> TEST_PORTAL = REGISTER.registerBlock("test_portal", portalBlock(TestPortals.TEST_PORTAL, 11), BlockBehaviour.Properties::of);
 
@@ -35,7 +35,8 @@ public final class TestBlocks {
     private static <T extends Block> DeferredBlock<T> registerWithItem(String name, Function<BlockBehaviour.Properties, T> block, Supplier<BlockBehaviour.Properties> properties) {
         var registryObject = REGISTER.registerBlock(name, block, properties);
         TestItems.REGISTER.registerSimpleBlockItem(registryObject);
-        return registryObject;    }
+        return registryObject;
+    }
 
     private static <T extends Block> DeferredBlock<T> registerWithItem(String name, Function<BlockBehaviour.Properties, T> block, Supplier<BlockBehaviour.Properties> properties, Supplier<Item.Properties> itemProperties) {
         var registryObject = REGISTER.registerBlock(name, block, properties);

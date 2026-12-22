@@ -24,8 +24,8 @@ public final class AmetrinTestMod {
     public AmetrinTestMod(IEventBus modBus) {
         LOGGER.info("---------------------- TEST MOD LOADED ----------------------");
 
-        TestBlocks.REGISTER.register(modBus);
         TestItems.REGISTER.register(modBus);
+        TestBlocks.REGISTER.register(modBus);
         TestPoiTypes.REGISTER.register(modBus);
 
         modBus.addListener(AmetrinTestMod::gatherRegistryEntries);
@@ -39,6 +39,7 @@ public final class AmetrinTestMod {
                 new LootTableProvider.SubProviderEntry(TestBlockLootProvider::new, LootContextParamSets.BLOCK),
                 new LootTableProvider.SubProviderEntry(TestChestLootProvider::new, LootContextParamSets.CHEST)
         );
+        event.advancement(TestAdvancementSubProvider::new);
     }
 
     // Server data uses Client event because I don't need to run them separately
