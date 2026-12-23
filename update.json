@@ -3,8 +3,8 @@
   "promos": {
     "26.4-latest": "1.3.0",
     "26.4-recommended": "1.3.0",
-    "26.3-latest": "1.3.1",
-    "26.3-recommended": "1.3.1",
+    "26.3-latest": "1.3.2",
+    "26.3-recommended": "1.3.2",
     "26.2-latest": "1.1.0",
     "26.2-recommended": "1.1.0",
     "26.1.2-latest": "1.2.2",
@@ -54,6 +54,7 @@
     "1.3.0": "26.4 port, new block register api"
   },
   "26.3": {
+    "1.3.2": "crash fix",
     "1.3.1": "new block register api",
     "1.2.2": "various API additions",
     "1.2.1": "various API additions",

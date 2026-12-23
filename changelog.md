@@ -1,3 +1,6 @@
+## 1.3.2
+- fix missing tag `c:walls/wooden` when no mod adds wooden walls (#12)
+
 ## 1.3.1
 - (26.3+) fix `AdvancementBuilder`
 - (26.4+) removed `getFlammability`/`getFireSpreadSpeed` overrides from `SimpleDoublePlantBlock` and `AgeableBushBlock` (Block flammability is data-driven. add your blocks to `NeoForgeDataMaps.FLAMMABLE` using `FireBlock.IGNITE_INSTANT` and `FireBlock.BURN_INSTANT`)
