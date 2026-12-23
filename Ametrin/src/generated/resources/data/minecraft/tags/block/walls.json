@@ -1,5 +1,8 @@
 {
   "values": [
-    "#c:walls/wooden"
+    {
+      "id": "#c:walls/wooden",
+      "required": false
+    }
   ]
 }

@@ -1,8 +1,6 @@
 package com.ametrinstudios.ametrin.data.provider;
 
-import com.ametrinstudios.ametrin.registry.AmetrinTags;
 import net.minecraft.tags.BlockItemTagId;
-import net.minecraft.tags.BlockItemTags;
 
 import java.util.function.Function;
 
@@ -13,8 +11,6 @@ public final class AmBlockItemTagsProvider extends ExtendedBlockItemTagsProvider
 
     @Override
     protected void run() {
-        tag(BlockItemTags.WALLS)
-                .addTag(AmetrinTags.BlockItems.WOODEN_WALLS)
-        ;
+
     }
 }
