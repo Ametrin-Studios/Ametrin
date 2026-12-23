@@ -14,7 +14,7 @@ public final class AmBlockItemTagsProvider extends ExtendedBlockItemTagsProvider
     @Override
     protected void run() {
         tag(BlockItemTags.WALLS)
-                .addTag(AmetrinTags.BlockItems.WOODEN_WALLS)
+                .addOptionalTag(AmetrinTags.BlockItems.WOODEN_WALLS)
         ;
     }
 }
