@@ -1,3 +1,6 @@
+## 1.4.0
+- `dropSelf` setting on `DeferredBlockFamily`
+
 ## 1.3.2
 - fix missing tag `c:walls/wooden` when no mod adds wooden walls (#12)
 

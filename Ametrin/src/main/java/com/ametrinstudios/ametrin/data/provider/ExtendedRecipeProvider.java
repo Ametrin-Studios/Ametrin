@@ -37,6 +37,9 @@ import java.util.stream.Stream;
 
 @SuppressWarnings("unused")
 public abstract class ExtendedRecipeProvider extends RecipeProvider {
+    public static final float DEFAULT_SMELTING_XP = 0.1f;
+    public static final int DEFAULT_SMELTING_TIME = 200;
+
     protected static final Logger LOGGER = LogUtils.getLogger();
     protected Set<Identifier> knownRecipes = new HashSet<>();
     protected static final FeatureFlagSet DEFAULT_FEATURE_FLAG_SET = FeatureFlagSet.of(FeatureFlags.VANILLA);
@@ -551,12 +554,12 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
         });
     }
 
-    protected void generateSmeltingConversionRecipes(BlockFamily resultFamily, BlockFamily baseFamily, FeatureFlagSet flagSet) {
+    protected void generateSmeltingConversionRecipes(BlockFamily resultFamily, BlockFamily baseFamily, FeatureFlagSet flagSet, float xp, int time) {
         resultFamily.getVariants().forEach((variant, result) -> {
             if (result.requiredFeatures().isSubsetOf(flagSet)) {
                 var base = baseFamily.get(variant);
                 if (base != null && base.requiredFeatures().isSubsetOf(flagSet)) {
-                    smelting(variant == BlockFamily.Variant.WALL ? RecipeCategory.DECORATIONS : RecipeCategory.BUILDING_BLOCKS, result, base, 0.1F, 200);
+                    smelting(variant == BlockFamily.Variant.WALL ? RecipeCategory.DECORATIONS : RecipeCategory.BUILDING_BLOCKS, result, base, xp, time);
                 }
             }
         });
@@ -804,7 +807,12 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
         }
 
         public FamilyBuilder generateSmeltingConversionsFrom(BlockFamily baseFamily) {
-            generateSmeltingConversionRecipes(family, baseFamily, featureFlags);
+            generateSmeltingConversionRecipes(family, baseFamily, featureFlags, DEFAULT_SMELTING_XP, DEFAULT_SMELTING_TIME);
+            return this;
+        }
+
+        public FamilyBuilder generateSmeltingConversionsFrom(BlockFamily baseFamily, float xp, int time) {
+            generateSmeltingConversionRecipes(family, baseFamily, featureFlags, xp, time);
             return this;
         }
     }

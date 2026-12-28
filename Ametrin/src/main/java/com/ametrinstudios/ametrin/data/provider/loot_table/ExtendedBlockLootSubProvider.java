@@ -1,9 +1,11 @@
 package com.ametrinstudios.ametrin.data.provider.loot_table;
 
+import com.ametrinstudios.ametrin.data.family.DeferredBlockFamily;
 import net.minecraft.advancements.predicates.StatePropertiesPredicate;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
@@ -32,7 +34,20 @@ public abstract class ExtendedBlockLootSubProvider extends BlockLootSubProvider 
     }
 
     protected ExtendedBlockLootSubProvider(Set<Item> explosionResistant, LootTableSubProvider.Context output) {
-        super(explosionResistant, FeatureFlags.REGISTRY.allFlags(), output);
+        this(explosionResistant, FeatureFlags.REGISTRY.allFlags(), output);
+    }
+
+    protected ExtendedBlockLootSubProvider(Set<Item> explosionResistant, FeatureFlagSet enabledFeatures, LootTableSubProvider.Context output) {
+        super(explosionResistant, enabledFeatures, output);
+    }
+
+    protected void dropForEnabledFamilies(Stream<DeferredBlockFamily> families) {
+        families.filter(DeferredBlockFamily::shouldDropSelf).forEach(family -> {
+            if (family.shouldGenerateForBase()) {
+                dropSelf(family.baseBlock().get());
+            }
+            family.set().variants().forEach((_, block) -> dropSelf(block.get()));
+        });
     }
 
     protected void dropOther(DeferredBlock<? extends Block> block, ItemLike other) {
@@ -73,20 +88,23 @@ public abstract class ExtendedBlockLootSubProvider extends BlockLootSubProvider 
         );
     }
 
+    @Deprecated
     protected final void dropSelf(final Block... blocks) {
         dropSelf(Arrays.stream(blocks));
     }
 
     @SafeVarargs
+    @Deprecated
     protected final void dropSelf(final DeferredBlock<? extends Block>... blocks) {
         dropSelf(Arrays.stream(blocks).map(DeferredHolder::get));
     }
 
+    @Deprecated
     protected void dropSelf(Stream<? extends Block> blocks) {
         blocks.forEach(this::dropSelf);
     }
 
-    protected void dropSelf(final DeferredBlock<? extends Block> block) {
+    protected void dropSelf(DeferredBlock<? extends Block> block) {
         dropSelf(block.get());
     }
 
