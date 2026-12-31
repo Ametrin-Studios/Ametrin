@@ -28,7 +28,7 @@ public final class BlockFamilyContainer {
     public DeferredBlockFamily create(String name, Function<BlockBehaviour.Properties, ? extends Block> factory, Supplier<BlockBehaviour.Properties> properties, UnaryOperator<DeferredBlockFamily.Builder> familyFactory) {
         var block = blockRegister.registerBlock(name, factory, properties);
         itemRegister.registerSimpleBlockItem(block);
-        return createForExisting(block, familyFactory);
+        return buildFamily(familyFactory.apply(DeferredBlockFamily.builder(block)));
     }
 
     public DeferredBlockFamily createForExisting(Block existing, UnaryOperator<DeferredBlockFamily.Builder> familyFactory) {
@@ -40,7 +40,11 @@ public final class BlockFamilyContainer {
     }
 
     public DeferredBlockFamily createForExisting(DeferredBlock<? extends Block> existing, UnaryOperator<DeferredBlockFamily.Builder> familyFactory) {
-        var family = familyFactory.apply(DeferredBlockFamily.existing(existing)).build(blockRegister, itemRegister);
+        return buildFamily(familyFactory.apply(DeferredBlockFamily.existing(existing)));
+    }
+
+    private DeferredBlockFamily buildFamily(DeferredBlockFamily.Builder builder) {
+        var family = builder.build(blockRegister, itemRegister);
         add(family);
         return family;
     }

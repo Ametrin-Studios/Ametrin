@@ -6,9 +6,12 @@ import net.minecraft.tags.BlockItemTagId;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.LanguageProvider;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
 
 public abstract class ExtendedLanguageProvider extends LanguageProvider {
     public ExtendedLanguageProvider(PackOutput output, String locale) {
@@ -25,8 +28,12 @@ public abstract class ExtendedLanguageProvider extends LanguageProvider {
         add(Tags.getTagTranslationKey(tagKey.block()), name);
     }
 
-    public void addHumanized(DeferredHolder<Item, ? extends Item> item) {
+    public void addHumanized(DeferredItem<? extends Item> item) {
         addHumanized(item.get(), item.getId().getPath());
+    }
+
+    public void addHumanized(DeferredBlock<? extends Block> block) {
+        addHumanized(block.get(), block.getId().getPath());
     }
 
     public void addHumanized(TagKey<?> tag) {

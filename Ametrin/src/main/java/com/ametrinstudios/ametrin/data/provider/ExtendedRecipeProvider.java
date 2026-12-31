@@ -722,6 +722,15 @@ public abstract class ExtendedRecipeProvider extends RecipeProvider {
     }
 
 
+    protected ResourceKey<Recipe<?>> prefixedRecipeID(ItemLike result, String prefix) {
+        final var itemID = getItemName(result);
+        var recipeID = locate(prefix + itemID);
+        if (knownRecipes.contains(recipeID)) {
+            throw new IllegalStateException("duplicate recipe key:" + recipeID);
+        }
+        return ResourceKey.create(Registries.RECIPE, recipeID);
+    }
+
     protected ResourceKey<Recipe<?>> prefixedRecipeID(ItemLike result, ItemLike ingredient, String prefix) {
         final var itemID = getItemName(result);
         var recipeID = locate(prefix + itemID);
