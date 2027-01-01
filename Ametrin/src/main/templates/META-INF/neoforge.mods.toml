@@ -1,4 +1,5 @@
 license="${mod_license}"
+licenseURL="https://github.com/Ametrin-Studios/Ametrin/blob/main/LICENSE"
 issueTrackerURL="https://github.com/Ametrin-Studios/Ametrin/issues" #optional
 
 [[mods]] #mandatory
