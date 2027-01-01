@@ -8,6 +8,7 @@ issueTrackerURL="https://github.com/Ametrin-Studios/Ametrin/issues" #optional
     updateJSONURL="https://raw.githubusercontent.com/Ametrin-Studios/Ametrin/refs/heads/main/update.json" #optional
     displayURL="https://www.curseforge.com/minecraft/mc-mods/ametrin" #optional
     iconFile="icon.png" #optional
+    bannerFile="banner.png" #optional
     #credits="" #optional
     authors="${mod_authors}" #optional
     #displayTest="MATCH_VERSION" #optional
