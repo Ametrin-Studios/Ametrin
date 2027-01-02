@@ -14,10 +14,8 @@ public final class TestBlockLootProvider extends ExtendedBlockLootSubProvider {
 
     @Override
     protected void generate() {
-        dropSelf(
-                TestBlocks.TEST_BLOCK,
-                TestBlocks.TEST_LOG
-        );
+        dropSelf(TestBlocks.TEST_BLOCK);
+        dropSelf(TestBlocks.TEST_LOG);
 
         dropOther(TestBlocks.TEST_SKULL, TestItems.TEST_SKULL);
         dropOther(TestBlocks.TEST_SKULL_WALL, TestItems.TEST_SKULL);
@@ -25,6 +23,6 @@ public final class TestBlockLootProvider extends ExtendedBlockLootSubProvider {
 
     @Override
     protected @NotNull Iterable<Block> getKnownBlocks() {
-        return TestBlocks.REGISTER.getEntries().stream().map(s->(Block)s.get()).toList();
+        return TestBlocks.REGISTER.getEntries().stream().map(s -> (Block) s.get()).toList();
     }
 }

@@ -23,12 +23,13 @@ public final class DeferredBlockFamily {
     private final boolean generateForBase;
     private final BlockVariantSet<DeferredBlock<? extends Block>> set;
     private final @Nullable ResourceKey<CreativeModeTab> creativeModeTab;
-    private final boolean generateModel;
+    private final boolean generateModel; // TODO: 27.1 rename to generateDefaultModel
     private final boolean generateCraftingRecipe;
     private final boolean generateSmeltingRecipe;
     private final boolean generateStonecutterRecipe;
     private final @Nullable String recipeGroupPrefix;
     private final @Nullable String recipeUnlockedBy;
+    private final boolean dropSelf;
     private final boolean generateTags;
     private final TagMaterial preferredTagMaterial;
     private final List<BlockItemTagId> additionalTags;
@@ -37,7 +38,7 @@ public final class DeferredBlockFamily {
     private volatile @Nullable BlockFamily vanilla;
 
 
-    private DeferredBlockFamily(boolean generateForBase, BlockVariantSet<DeferredBlock<? extends Block>> set, @Nullable ResourceKey<CreativeModeTab> creativeModeTab, boolean generateModel, boolean generateCraftingRecipe, boolean generateSmeltingRecipe, boolean generateStonecutterRecipe, @Nullable String recipeGroupPrefix, @Nullable String recipeUnlockedBy, boolean generateTags, TagMaterial preferredTagMaterial, List<BlockItemTagId> additionalTags, List<TagKey<Block>> additionalBlockTags, List<TagKey<Item>> additionalItemTags) {
+    private DeferredBlockFamily(boolean generateForBase, BlockVariantSet<DeferredBlock<? extends Block>> set, @Nullable ResourceKey<CreativeModeTab> creativeModeTab, boolean generateModel, boolean generateCraftingRecipe, boolean generateSmeltingRecipe, boolean generateStonecutterRecipe, @Nullable String recipeGroupPrefix, @Nullable String recipeUnlockedBy, boolean dropSelf, boolean generateTags, TagMaterial preferredTagMaterial, List<BlockItemTagId> additionalTags, List<TagKey<Block>> additionalBlockTags, List<TagKey<Item>> additionalItemTags) {
         this.generateForBase = generateForBase;
         this.set = set;
         this.creativeModeTab = creativeModeTab;
@@ -47,6 +48,7 @@ public final class DeferredBlockFamily {
         this.generateStonecutterRecipe = generateStonecutterRecipe;
         this.recipeGroupPrefix = recipeGroupPrefix;
         this.recipeUnlockedBy = recipeUnlockedBy;
+        this.dropSelf = dropSelf;
         this.generateTags = generateTags;
         this.preferredTagMaterial = preferredTagMaterial;
         this.additionalTags = additionalTags;
@@ -68,6 +70,22 @@ public final class DeferredBlockFamily {
 
     public DeferredBlock<? extends Block> pick(BlockFamily.Variant variant) {
         return set.pick(variant);
+    }
+
+    public DeferredBlock<? extends Block> stairs() {
+        return pick(BlockFamily.Variant.STAIRS);
+    }
+
+    public DeferredBlock<? extends Block> slab() {
+        return pick(BlockFamily.Variant.SLAB);
+    }
+
+    public DeferredBlock<? extends Block> wall() {
+        return pick(BlockFamily.Variant.WALL);
+    }
+
+    public DeferredBlock<? extends Block> button() {
+        return pick(BlockFamily.Variant.BUTTON);
     }
 
     public Optional<DeferredBlock<? extends Block>> pickOrEmpty(BlockFamily.Variant variant) {
@@ -102,7 +120,13 @@ public final class DeferredBlockFamily {
         }
     }
 
+    /// use [#shouldGenerateDefaultModel()]
+    @Deprecated(forRemoval = true, since = "26.4")
     public boolean shouldGenerateModel() {
+        return generateModel;
+    }
+
+    public boolean shouldGenerateDefaultModel() {
         return generateModel;
     }
 
@@ -124,6 +148,10 @@ public final class DeferredBlockFamily {
 
     public Optional<String> getRecipeUnlockedBy() {
         return StringUtil.isBlank(recipeUnlockedBy) ? Optional.empty() : Optional.of(recipeUnlockedBy);
+    }
+
+    public boolean shouldDropSelf() {
+        return dropSelf;
     }
 
     public boolean shouldGenerateTags() {
@@ -184,12 +212,13 @@ public final class DeferredBlockFamily {
         private final boolean generateForBase;
         private final List<FamilyPart> parts = new ArrayList<>();
         private @Nullable ResourceKey<CreativeModeTab> creativeModeTab;
-        private boolean generateModel = true;
+        private boolean generateModel = false;
         private boolean generateCraftingRecipe = true;
         private boolean generateSmeltingRecipe = true;
         private boolean generateStonecutterRecipe = false;
         private @Nullable String recipeGroupPrefix;
         private @Nullable String recipeUnlockedBy;
+        private boolean dropSelf = false;
         private boolean generateTags = true;
         private TagMaterial preferredTagMaterial = TagMaterial.GENERIC;
         private final List<BlockItemTagId> additionalTags = new ArrayList<>();
@@ -217,8 +246,15 @@ public final class DeferredBlockFamily {
             return this;
         }
 
+        @Deprecated(forRemoval = true, since = "26.4")
         public DeferredBlockFamily.Builder dontGenerateModel() {
             this.generateModel = false;
+            return this;
+        }
+
+        /// [net.minecraft.client.data.models.model.TexturedModel#CUBE] unless overwritten in [net.minecraft.client.data.models.BlockModelGenerators#TEXTURED_MODELS]
+        public DeferredBlockFamily.Builder generateDefaultModel() {
+            this.generateModel = true;
             return this;
         }
 
@@ -244,6 +280,11 @@ public final class DeferredBlockFamily {
 
         public DeferredBlockFamily.Builder recipeUnlockedBy(String recipeUnlockedBy) {
             this.recipeUnlockedBy = recipeUnlockedBy;
+            return this;
+        }
+
+        public DeferredBlockFamily.Builder dropSelf() {
+            this.dropSelf = true;
             return this;
         }
 
@@ -277,7 +318,7 @@ public final class DeferredBlockFamily {
             var context = new FamilyPart.Context(nameStem, base, variants, blockRegister, itemRegister);
             parts.forEach(part -> part.register(context));
             var set = new BlockVariantSet<>(base, variants);
-            return new DeferredBlockFamily(generateForBase, set, creativeModeTab, generateModel, generateCraftingRecipe, generateSmeltingRecipe, generateStonecutterRecipe, recipeGroupPrefix, recipeUnlockedBy, generateTags, preferredTagMaterial, List.copyOf(additionalTags), List.copyOf(additionalBlockTags), List.copyOf(additionalItemTags));
+            return new DeferredBlockFamily(generateForBase, set, creativeModeTab, generateModel, generateCraftingRecipe, generateSmeltingRecipe, generateStonecutterRecipe, recipeGroupPrefix, recipeUnlockedBy, dropSelf, generateTags, preferredTagMaterial, List.copyOf(additionalTags), List.copyOf(additionalBlockTags), List.copyOf(additionalItemTags));
         }
     }
 }

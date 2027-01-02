@@ -1,3 +1,8 @@
+## 1.4.0
+- `DeferredBlockFamily` no longer generates a model by default call `generateDefaultModel()` for the old behavior 
+- remove some block model helpers that NeoForge now has (https://github.com/neoforged/NeoForge/pull/3869)
+- `dropSelf` setting on `DeferredBlockFamily`
+
 ## 1.3.2
 - fix missing tag `c:walls/wooden` when no mod adds wooden walls (#12)
 
