@@ -23,7 +23,7 @@ public final class DeferredBlockFamily {
     private final boolean generateForBase;
     private final BlockVariantSet<DeferredBlock<? extends Block>> set;
     private final @Nullable ResourceKey<CreativeModeTab> creativeModeTab;
-    private final boolean generateModel;
+    private final boolean generateModel; // TODO: 27.1 rename to generateDefaultModel
     private final boolean generateCraftingRecipe;
     private final boolean generateSmeltingRecipe;
     private final boolean generateStonecutterRecipe;
@@ -120,7 +120,13 @@ public final class DeferredBlockFamily {
         }
     }
 
+    /// use [#shouldGenerateDefaultModel()]
+    @Deprecated(forRemoval = true, since = "26.4")
     public boolean shouldGenerateModel() {
+        return generateModel;
+    }
+
+    public boolean shouldGenerateDefaultModel() {
         return generateModel;
     }
 
@@ -206,7 +212,7 @@ public final class DeferredBlockFamily {
         private final boolean generateForBase;
         private final List<FamilyPart> parts = new ArrayList<>();
         private @Nullable ResourceKey<CreativeModeTab> creativeModeTab;
-        private boolean generateModel = true;
+        private boolean generateModel = false;
         private boolean generateCraftingRecipe = true;
         private boolean generateSmeltingRecipe = true;
         private boolean generateStonecutterRecipe = false;
@@ -240,8 +246,15 @@ public final class DeferredBlockFamily {
             return this;
         }
 
+        @Deprecated(forRemoval = true, since = "26.4")
         public DeferredBlockFamily.Builder dontGenerateModel() {
             this.generateModel = false;
+            return this;
+        }
+
+        /// [net.minecraft.client.data.models.model.TexturedModel#CUBE] unless overwritten in [net.minecraft.client.data.models.BlockModelGenerators#TEXTURED_MODELS]
+        public DeferredBlockFamily.Builder generateDefaultModel() {
+            this.generateModel = true;
             return this;
         }
 

@@ -57,7 +57,7 @@ public abstract class ExtendedModelProvider extends ModelProvider {
     protected abstract void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels);
 
     public void createForEnabledFamilies(BlockModelGenerators blockModels, Stream<DeferredBlockFamily> families) {
-        families.filter(DeferredBlockFamily::shouldGenerateModel).forEach(family -> {
+        families.filter(DeferredBlockFamily::shouldGenerateDefaultModel).forEach(family -> {
             try {
                 createForFamily(blockModels, family);
             } catch (Exception e) {
